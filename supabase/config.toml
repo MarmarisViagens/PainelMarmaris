@@ -1,1 +1,8 @@
 project_id = "almjfffkbirjirazgvtc"
+
+[functions.painel]
+verify_jwt = true
+
+# O Google chega sem login do painel; esta função só repassa a resposta.
+[functions.google-retorno]
+verify_jwt = false

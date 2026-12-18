@@ -18,9 +18,12 @@ const normal = (p: string) => p.replaceAll("\\", "/").replace(/\?.*$/, "");
 
 // Código que só pode existir no servidor nunca entra no site: é trocado por versões sem chave.
 const TROCAS: Array<[sufixo: string, destino: string]> = [
+  // estas passam a usar o servidor no Supabase (supabase/functions/painel)
+  ["/src/lib/admin-users.functions", "sem-servidor/servidor-supabase.ts"],
+  ["/src/lib/activity.functions", "sem-servidor/servidor-supabase.ts"],
+  ["/src/lib/googleCalendar.functions", "sem-servidor/servidor-supabase.ts"],
+  ["/src/lib/voiceMeeting.functions", "sem-servidor/servidor-supabase.ts"],
   ["/src/integrations/supabase/client.server", "sem-servidor/client.server.ts"],
-  ["/src/lib/googleCalendar.server", "sem-servidor/googleCalendar.server.ts"],
-  ["/src/integrations/lovable/appUserConnector", "sem-servidor/appUserConnector.ts"],
   ["/src/routes/api/public/kommo-sync", "sem-servidor/kommo-sync.ts"],
 ];
 
