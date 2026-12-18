@@ -2,7 +2,6 @@
 // Faz o que precisa de chave secreta: usuários, desfazer ações, Google Agenda e reunião por voz.
 // Só atende quem está logado. As chaves ficam em Edge Functions > Secrets, nunca no código:
 //   GOOGLE_CLIENT_ID, GOOGLE_CLIENT_SECRET  acesso ao Google Agenda
-//   AGENDA_CHAVE                            32 bytes em base64, cifra as autorizações guardadas
 //   GEMINI_API_KEY                          reunião por voz
 import { createClient, type SupabaseClient } from "npm:@supabase/supabase-js@2";
 
@@ -239,14 +238,17 @@ const deUrl = (s: string) => deB64(s.replaceAll("-", "+").replaceAll("_", "/"));
 const bytes = (s: string) => new TextEncoder().encode(s);
 
 function google() {
-  const g = { id: env("GOOGLE_CLIENT_ID"), segredo: env("GOOGLE_CLIENT_SECRET"), chave: env("AGENDA_CHAVE") };
-  if (!g.id || !g.segredo || !g.chave) throw new Aviso("A conexão com o Google Agenda ainda não foi configurada.", 503);
+  const g = { id: env("GOOGLE_CLIENT_ID"), segredo: env("GOOGLE_CLIENT_SECRET") };
+  if (!g.id || !g.segredo) throw new Aviso("A conexão com o Google Agenda ainda não foi configurada.", 503);
   return { ...g, retorno: `${env("SUPABASE_URL")}/functions/v1/google-retorno` };
 }
 
-/** Deriva uma chave por uso, para a mesma chave não assinar e cifrar. */
+/**
+ * Deriva do segredo do Google uma chave por uso (assinar e cifrar).
+ * Se o segredo for trocado, cada pessoa só precisa conectar a agenda de novo.
+ */
 async function derivar(uso: "estado" | "cofre") {
-  const base = await crypto.subtle.importKey("raw", deB64(env("AGENDA_CHAVE")), "HKDF", false, ["deriveKey"]);
+  const base = await crypto.subtle.importKey("raw", bytes(env("GOOGLE_CLIENT_SECRET")), "HKDF", false, ["deriveKey"]);
   const hkdf = { name: "HKDF", hash: "SHA-256", salt: new Uint8Array(), info: bytes(`painel-marmaris:${uso}`) };
   return uso === "estado"
     ? crypto.subtle.deriveKey(hkdf, base, { name: "HMAC", hash: "SHA-256", length: 256 }, false, ["sign", "verify"])
@@ -262,8 +264,12 @@ async function cifrar(valor: string) {
 async function decifrar(guardado: string) {
   const [versao, iv, ct] = guardado.split(".");
   if (versao !== "g1" || !iv || !ct) return null; // autorização antiga, feita pelo Lovable
-  const claro = await crypto.subtle.decrypt({ name: "AES-GCM", iv: deB64(iv) }, await derivar("cofre"), deB64(ct));
-  return new TextDecoder().decode(claro);
+  try {
+    const claro = await crypto.subtle.decrypt({ name: "AES-GCM", iv: deB64(iv) }, await derivar("cofre"), deB64(ct));
+    return new TextDecoder().decode(claro);
+  } catch {
+    return null; // o segredo do Google mudou desde que a pessoa conectou
+  }
 }
 
 async function iniciarAgenda(c: Contexto, d: Dados) {
@@ -352,7 +358,7 @@ async function autorizacaoGuardada(c: Contexto) {
 }
 
 async function acessoAgenda(c: Contexto): Promise<Acesso> {
-  if (!env("AGENDA_CHAVE")) return { estado: "sem_conexao" };
+  if (!env("GOOGLE_CLIENT_SECRET")) return { estado: "sem_conexao" };
   const guardada = await autorizacaoGuardada(c);
   if (!guardada) return { estado: "sem_conexao" };
   if (!guardada.valor) return { estado: "renovar" };

@@ -132,7 +132,6 @@ beforeEach(() => {
     SUPABASE_PUBLISHABLE_KEYS: '{"default":"sb_publishable_teste"}',
     SUPABASE_SECRET_KEYS: '{"painelmarmaris":"sb_secret_teste"}', // o projeto não tem chave "default"
     GOOGLE_CLIENT_ID: "cliente", GOOGLE_CLIENT_SECRET: "segredo",
-    AGENDA_CHAVE: Buffer.alloc(32, 7).toString("base64"),
   });
 });
 
@@ -272,13 +271,17 @@ test("envia reuniões e tarefas sem repetir, e recria o que foi apagado", async 
 
 test("acesso revogado no Google pede renovação", async () => {
   await chamar(VENDEDOR, "agenda.concluir", { code: await autorizar(VENDEDOR) });
+  ambiente.GOOGLE_CLIENT_SECRET = "segredo trocado";
+  assert.equal((await chamar(VENDEDOR, "agenda.situacao")).corpo.reconnectRequired, true);
+  ambiente.GOOGLE_CLIENT_SECRET = "segredo";
+  assert.equal((await chamar(VENDEDOR, "agenda.situacao")).corpo.connected, true);
   respostaToken = () => json({ error: "invalid_grant" }, 400);
   assert.equal((await chamar(VENDEDOR, "agenda.situacao")).corpo.reconnectRequired, true);
   assert.equal((await chamar(VENDEDOR, "agenda.sincronizar")).corpo.reconnectRequired, true);
 });
 
 test("sem chaves do Google, a agenda só aparece como não conectada", async () => {
-  for (const k of ["GOOGLE_CLIENT_ID", "GOOGLE_CLIENT_SECRET", "AGENDA_CHAVE"]) delete ambiente[k];
+  for (const k of ["GOOGLE_CLIENT_ID", "GOOGLE_CLIENT_SECRET"]) delete ambiente[k];
   assert.equal((await chamar(VENDEDOR, "agenda.sincronizar")).corpo.connected, false);
   assert.match((await chamar(VENDEDOR, "agenda.iniciar", { endereco: PAGES })).corpo.erro, /não foi configurada/);
 });
