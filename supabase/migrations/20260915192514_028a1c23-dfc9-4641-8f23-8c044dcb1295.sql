@@ -1,0 +1,1 @@
+ALTER TABLE public.content_items ADD COLUMN IF NOT EXISTS is_idea boolean NOT NULL DEFAULT false;

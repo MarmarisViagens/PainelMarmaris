@@ -1,0 +1,1 @@
+REVOKE EXECUTE ON FUNCTION public.can_access_task_file(text) FROM anon;

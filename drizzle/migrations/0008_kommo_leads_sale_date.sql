@@ -1,0 +1,1 @@
+ALTER TABLE public.kommo_leads ADD COLUMN IF NOT EXISTS sale_date timestamptz;

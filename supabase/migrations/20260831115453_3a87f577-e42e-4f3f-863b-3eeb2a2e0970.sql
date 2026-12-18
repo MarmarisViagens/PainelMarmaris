@@ -1,0 +1,1 @@
+ALTER TABLE public.task_boards ADD COLUMN IF NOT EXISTS tag_colors jsonb NOT NULL DEFAULT '{}'::jsonb;

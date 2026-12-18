@@ -1,0 +1,1693 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Comissionamento · Marmaris Viagens</title>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.min.js"></script>
+<style>
+:root{
+  --navy:#9E1B2E; --navy-deep:#7A1226; --navy-soft:#B8323F;
+  --red:#D62839; --red-dark:#9E1F24; --red-soft:#FBEAEA;
+  --cream:#FBF3DC; --cream-line:#EADFB8;
+  --paper:#FAF6F4; --card:#FFFFFF; --ink:#26181C; --muted:#84706F;
+  --line:#F0E2DF; --green:#177245; --green-soft:#E7F3EC;
+  --amber:#A96A00; --amber-soft:#FCF3E1;
+  --radius:12px; --shadow:0 1px 2px rgba(20,38,76,.06),0 8px 24px -12px rgba(20,38,76,.18);
+  --font:'Segoe UI',system-ui,-apple-system,Roboto,'Helvetica Neue',Arial,sans-serif;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{height:100%}
+body{font-family:var(--font);background:var(--paper);color:var(--ink);font-size:14.5px;line-height:1.5}
+button{font-family:inherit;cursor:pointer}
+input,select,textarea{font-family:inherit;font-size:14px;color:var(--ink)}
+:focus-visible{outline:3px solid rgba(193,39,45,.45);outline-offset:2px;border-radius:4px}
+@media (prefers-reduced-motion: reduce){*{transition:none!important;animation:none!important}}
+
+/* ===== Layout ===== */
+.app{display:flex;min-height:100vh}
+.sidebar{width:228px;flex-shrink:0;background:linear-gradient(180deg,var(--navy-deep),var(--navy));color:#fff;display:flex;flex-direction:column;position:sticky;top:0;height:100vh}
+.brand{padding:22px 20px 18px;border-bottom:1px solid rgba(255,255,255,.12)}
+.brand .mark{display:inline-flex;align-items:center;gap:10px}
+.brand .m{width:36px;height:36px;border-radius:9px;background:var(--red);display:grid;place-items:center;font-weight:800;font-size:19px;letter-spacing:.5px}
+.brand h1{font-size:15px;font-weight:700;letter-spacing:.3px;line-height:1.2}
+.brand small{display:block;font-size:11px;font-weight:400;color:#B9C4DE;letter-spacing:1.6px;text-transform:uppercase;margin-top:2px}
+nav{padding:14px 12px;display:flex;flex-direction:column;gap:4px}
+.nav-btn{display:flex;align-items:center;gap:11px;width:100%;text-align:left;background:none;border:0;color:#C7D1E8;padding:11px 13px;border-radius:9px;font-size:14px;font-weight:600;transition:background .15s,color .15s}
+.nav-btn svg{width:18px;height:18px;flex-shrink:0}
+.nav-btn:hover{background:rgba(255,255,255,.08);color:#fff}
+.nav-btn.active{background:var(--red);color:#fff;box-shadow:0 4px 14px -4px rgba(193,39,45,.7)}
+.side-foot{margin-top:auto;padding:16px 20px;font-size:11px;color:#8FA0C4;border-top:1px solid rgba(255,255,255,.1)}
+main{flex:1;min-width:0;padding:26px 30px 60px;max-width:1280px}
+.view{display:none}
+.view.active{display:block;animation:fade .25s ease}
+@keyframes fade{from{opacity:0;transform:translateY(4px)}to{opacity:1;transform:none}}
+
+/* ===== Cabeçalho de tela (motivo "faixa" das planilhas) ===== */
+.screen-head{margin-bottom:22px}
+.eyebrow{display:inline-block;background:var(--red);color:#fff;font-size:10.5px;font-weight:700;letter-spacing:2px;text-transform:uppercase;padding:4px 10px;border-radius:4px;margin-bottom:8px}
+.screen-head h2{font-size:24px;font-weight:800;color:var(--navy);letter-spacing:.2px;text-transform:uppercase}
+.screen-head p{color:var(--muted);margin-top:4px;max-width:70ch}
+.head-row{display:flex;flex-wrap:wrap;align-items:flex-end;justify-content:space-between;gap:14px}
+.head-tools{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+
+/* ===== Componentes ===== */
+.card{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);box-shadow:var(--shadow)}
+.card .card-h{padding:14px 18px;border-bottom:1px solid var(--line);display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}
+.card .card-h h3{font-size:13px;font-weight:800;color:var(--navy);text-transform:uppercase;letter-spacing:1.1px}
+.card .card-b{padding:18px}
+.btn{border:0;border-radius:9px;padding:10px 16px;font-size:14px;font-weight:700;display:inline-flex;align-items:center;gap:8px;transition:filter .15s,transform .05s}
+.btn:active{transform:translateY(1px)}
+.btn-red{background:var(--red);color:#fff}
+.btn-red:hover{filter:brightness(1.08)}
+.btn-navy{background:var(--navy);color:#fff}
+.btn-navy:hover{filter:brightness(1.15)}
+.btn-ghost{background:#fff;border:1px solid var(--line);color:var(--navy)}
+.btn-ghost:hover{background:var(--paper)}
+.btn-sm{padding:6px 11px;font-size:12.5px;border-radius:7px}
+.btn-danger-ghost{background:#fff;border:1px solid #E7C4C6;color:var(--red)}
+.btn-danger-ghost:hover{background:var(--red-soft)}
+.field{display:flex;flex-direction:column;gap:5px}
+.field label{font-size:11.5px;font-weight:700;color:var(--muted);text-transform:uppercase;letter-spacing:.8px}
+.inp,select.inp,textarea.inp{border:1px solid var(--line);border-radius:8px;padding:9px 11px;background:#fff;width:100%}
+.inp:focus{border-color:var(--navy)}
+.inp-cream{background:var(--cream);border-color:var(--cream-line);font-variant-numeric:tabular-nums}
+.badge{display:inline-flex;align-items:center;gap:5px;font-size:11.5px;font-weight:700;padding:3px 9px;border-radius:99px}
+.badge-nivel{background:var(--navy);color:#fff}
+.badge-off{background:#EDEEF2;color:var(--muted)}
+.badge-green{background:var(--green-soft);color:var(--green)}
+.badge-amber{background:var(--amber-soft);color:var(--amber)}
+.badge-red{background:var(--red-soft);color:var(--red)}
+.hint{font-size:12.5px;color:var(--muted)}
+.money{font-variant-numeric:tabular-nums}
+
+/* ===== Tabelas estilo planilha ===== */
+.tbl{width:100%;border-collapse:collapse;font-size:13.5px}
+.tbl th{background:var(--red);color:#fff;font-size:11px;font-weight:700;letter-spacing:1px;text-transform:uppercase;padding:9px 10px;text-align:left;white-space:nowrap}
+.tbl th.num,.tbl td.num{text-align:right}
+.tbl td{padding:8px 10px;border-bottom:1px solid var(--line);vertical-align:middle}
+.tbl tr:last-child td{border-bottom:0}
+.tbl td.cream{background:var(--cream)}
+.tbl .row-lbl{font-weight:700;color:var(--navy)}
+.tbl input.cell{width:100%;min-width:74px;border:1px solid var(--cream-line);background:var(--cream);border-radius:6px;padding:6px 8px;text-align:right;font-variant-numeric:tabular-nums}
+.tbl input.cell:focus{border-color:var(--navy)}
+.tbl-scroll{overflow-x:auto}
+.calc-col{color:var(--muted);font-variant-numeric:tabular-nums;white-space:nowrap}
+
+/* ===== KPIs (estilo BI moderno) ===== */
+.kpi-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:14px;margin-bottom:20px}
+.kpi{background:#fff;border:1px solid var(--line);border-radius:14px;box-shadow:0 1px 2px rgba(20,38,76,.04);padding:16px 18px;display:flex;flex-direction:column;justify-content:center;gap:7px;min-height:104px}
+.kpi .k-top{font-size:12.5px;font-weight:600;color:var(--muted);letter-spacing:.1px}
+.kpi .k-val{font-size:26px;font-weight:800;color:var(--navy);font-variant-numeric:tabular-nums;letter-spacing:-.5px;line-height:1.05}
+.kpi .k-sub{font-size:11.5px;color:var(--muted)}
+.kpi.kpi-navy .k-val{color:var(--red)}
+@media (max-width:480px){.kpi .k-val{font-size:21px}}
+
+/* ===== Dashboard ===== */
+.dash-hero{display:grid;grid-template-columns:7fr 5fr;gap:14px;margin-bottom:14px;align-items:stretch}
+.dash-hero .kpi-grid{grid-template-columns:repeat(2,minmax(0,1fr));margin-bottom:0}
+.dash-hero .evol-card{display:flex;flex-direction:column;min-width:0}
+.dash-hero .evol-card .chart-box{flex:1;height:auto;min-height:300px}
+.chart-grid{display:grid;grid-template-columns:repeat(12,1fr);gap:14px}
+.chart-card{grid-column:span 6;min-width:0}
+.chart-card.w4{grid-column:span 4}
+.chart-card.w8{grid-column:span 8}
+.chart-card.w12{grid-column:span 12}
+.chart-box{position:relative;height:250px;padding:10px 14px 14px}
+.click-hint{font-size:11px;color:var(--muted);font-weight:500;text-transform:none;letter-spacing:0}
+#view-dashboard .card{border-radius:14px;box-shadow:0 1px 2px rgba(20,38,76,.04)}
+#view-dashboard .card-h{border-bottom:0;padding:16px 18px 2px}
+#view-dashboard .card-h h3{text-transform:none;letter-spacing:-.1px;font-size:14.5px;color:var(--ink)}
+#view-dashboard .tbl th{background:transparent;color:var(--muted);text-transform:none;letter-spacing:.2px;font-size:11.5px;font-weight:600;border-bottom:1px solid var(--line)}
+#view-dashboard #drillArea .card-b{padding:6px 18px 14px}
+#drillArea .card-b{padding:0}
+.insight-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:12px}
+.insight{border-radius:12px;padding:13px 14px;border:1px solid var(--line);background:#fff;display:flex;gap:11px;align-items:flex-start}
+.insight .dot{width:9px;height:9px;border-radius:99px;margin-top:5px;flex-shrink:0}
+.insight b{display:block;color:var(--navy);font-size:13px;margin-bottom:2px}
+.insight span{font-size:12.5px;color:var(--muted)}
+.insight.pos .dot{background:var(--green)}
+.insight.neg .dot{background:var(--red)}
+.insight.warn .dot{background:var(--amber)}
+.insight.info .dot{background:#8FA0C4}
+#btnIA{border-radius:99px;padding:8px 16px}
+.ia-out{white-space:pre-wrap;font-size:13.5px;line-height:1.65;color:var(--ink)}
+.ia-out b{color:var(--navy)}
+
+/* ===== Lançamentos ===== */
+.lan-row-head{display:flex;flex-wrap:wrap;gap:14px;align-items:flex-end;margin-bottom:16px}
+.prosp-chips{display:flex;flex-wrap:wrap;gap:6px;align-items:center}
+.chip{background:var(--navy);color:#fff;font-size:12px;font-weight:700;border-radius:99px;padding:3px 6px 3px 10px;display:inline-flex;align-items:center;gap:6px;font-variant-numeric:tabular-nums}
+.chip button{background:rgba(255,255,255,.22);border:0;color:#fff;width:17px;height:17px;border-radius:99px;font-size:11px;line-height:1;display:grid;place-items:center}
+.chip button:hover{background:rgba(255,255,255,.4)}
+.prosp-add{display:flex;gap:6px;align-items:center}
+.prosp-add input{width:110px}
+.lan-rem{width:18px;height:18px;border-radius:99px;border:1.5px solid #E3B3B5;background:#fff;color:var(--red);font-size:13px;font-weight:700;line-height:1;display:inline-flex;align-items:center;justify-content:center;padding:0;flex-shrink:0;transition:background .15s,border-color .15s,color .15s}
+.lan-rem:hover{background:var(--red);border-color:var(--red);color:#fff}
+#view-lancamentos .tbl th,#view-lancamentos .tbl td{text-align:center;vertical-align:middle}
+#view-lancamentos .tbl input.cell{text-align:center}
+#view-lancamentos .prosp-chips,#view-lancamentos .prosp-add{justify-content:center}
+#view-lancamentos .lan-total-cell{text-align:center}
+.coletiva-box{background:var(--cream);border:1px solid var(--cream-line);border-radius:10px;padding:12px 16px;display:flex;flex-wrap:wrap;gap:14px;align-items:center;margin-bottom:16px}
+.coletiva-box b{color:var(--navy)}
+.lan-total-cell{font-weight:800;color:var(--navy)}
+.lan-foot{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:14px;margin-top:16px}
+.resumo-pill{background:var(--navy);color:#fff;border-radius:10px;padding:10px 18px;font-size:14px;display:flex;gap:22px;flex-wrap:wrap}
+.resumo-pill b{font-variant-numeric:tabular-nums}
+
+/* ===== Folha ===== */
+.folha-card{margin-bottom:16px;overflow:hidden}
+.folha-head{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:10px;padding:14px 18px;background:var(--navy);color:#fff;cursor:pointer}
+.folha-head h4{font-size:15px;font-weight:800;letter-spacing:.3px}
+.folha-head .fh-right{display:flex;align-items:center;gap:14px}
+.folha-head .total{font-size:19px;font-weight:800;font-variant-numeric:tabular-nums}
+.folha-head .badge-nivel{background:var(--red)}
+.folha-det{display:none}
+.folha-card.open .folha-det{display:block}
+.det-line{display:flex;justify-content:space-between;gap:16px;padding:10px 18px;border-bottom:1px solid var(--line);align-items:baseline}
+.det-line:last-child{border-bottom:0}
+.det-line .dl-name{font-weight:700;color:var(--navy);min-width:210px}
+.det-line .dl-how{flex:1;font-size:12.5px;color:var(--muted)}
+.det-line .dl-val{font-weight:700;font-variant-numeric:tabular-nums;white-space:nowrap}
+.det-line.total-line{background:var(--cream)}
+.det-line.total-line .dl-name,.det-line.total-line .dl-val{color:var(--navy);font-size:15px;font-weight:800}
+.folha-grand{background:var(--red);color:#fff;border-radius:var(--radius);padding:18px 22px;display:flex;flex-wrap:wrap;justify-content:space-between;gap:14px;align-items:center;box-shadow:var(--shadow)}
+.folha-grand .g-lbl{font-size:12px;font-weight:700;letter-spacing:1.6px;text-transform:uppercase;opacity:.9}
+.folha-grand .g-val{font-size:26px;font-weight:800;font-variant-numeric:tabular-nums}
+
+/* ===== Vendedoras ===== */
+.vend-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(290px,1fr));gap:14px}
+.vend-card{padding:16px 18px;display:flex;flex-direction:column;gap:10px}
+.vend-top{display:flex;justify-content:space-between;gap:10px;align-items:flex-start}
+.vend-top h4{font-size:16px;font-weight:800;color:var(--navy)}
+.vend-meta{display:flex;flex-wrap:wrap;gap:7px}
+.vend-sal{font-size:13px;color:var(--muted)}
+.vend-actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:2px}
+.promo-flag{background:var(--green-soft);border:1px solid #CBE3D5;color:var(--green);border-radius:9px;padding:9px 12px;font-size:12.5px;font-weight:600;display:flex;justify-content:space-between;gap:8px;align-items:center;flex-wrap:wrap}
+
+/* ===== Config ===== */
+.cfg-section{margin-bottom:20px}
+.regras-grid{display:flex;flex-direction:column;gap:12px}
+.radio-card{display:flex;gap:11px;align-items:flex-start;border:1.5px solid var(--line);border-radius:10px;padding:12px 14px;cursor:pointer;background:#fff}
+.radio-card input{margin-top:3px;accent-color:var(--red)}
+.radio-card.sel{border-color:var(--red);background:var(--red-soft)}
+.radio-card b{color:var(--navy);display:block;font-size:13.5px}
+.radio-card span{font-size:12.5px;color:var(--muted)}
+.colab-list{display:flex;flex-wrap:wrap;gap:7px;align-items:center}
+
+/* ===== Modal / Toast / Banner ===== */
+.modal-bg{position:fixed;inset:0;background:rgba(12,24,48,.55);display:none;align-items:flex-start;justify-content:center;padding:40px 16px;z-index:50;overflow:auto}
+.modal-bg.open{display:flex}
+.modal{background:#fff;border-radius:14px;box-shadow:0 24px 60px -12px rgba(12,24,48,.45);width:100%;max-width:460px;overflow:hidden;animation:fade .2s ease}
+.modal.wide{max-width:640px}
+.modal-h{background:var(--navy);color:#fff;padding:14px 20px;font-weight:800;font-size:15px;display:flex;justify-content:space-between;align-items:center}
+.modal-h button{background:none;border:0;color:#B9C4DE;font-size:20px;line-height:1}
+.modal-b{padding:20px;display:flex;flex-direction:column;gap:14px}
+.modal-f{padding:14px 20px;border-top:1px solid var(--line);display:flex;justify-content:flex-end;gap:10px;flex-wrap:wrap}
+#toasts{position:fixed;bottom:20px;right:20px;display:flex;flex-direction:column;gap:8px;z-index:99}
+.toast{background:var(--navy);color:#fff;border-radius:10px;padding:11px 16px;font-size:13.5px;font-weight:600;box-shadow:var(--shadow);animation:fade .2s ease;max-width:340px}
+.toast.err{background:var(--red)}
+.toast.ok{background:var(--green)}
+#memBanner{display:none;background:var(--amber-soft);border:1px solid #EBD9B4;color:var(--amber);border-radius:10px;padding:10px 14px;font-size:13px;font-weight:600;margin-bottom:18px}
+.empty{border:1.5px dashed var(--line);border-radius:var(--radius);padding:34px 24px;text-align:center;color:var(--muted)}
+.empty b{display:block;color:var(--navy);font-size:15px;margin-bottom:4px}
+.mini-tbl td,.mini-tbl th{padding:7px 10px;font-size:12.5px}
+
+@media (max-width:960px){
+  .app{flex-direction:column}
+  .sidebar{width:100%;height:auto;position:static;flex-direction:row;align-items:center;justify-content:space-between;padding-right:8px}
+  .brand{border-bottom:0;padding:14px 16px}
+  nav{flex-direction:row;overflow-x:auto;padding:8px}
+  .nav-btn{white-space:nowrap;padding:9px 12px}
+  .nav-btn svg{display:none}
+  .side-foot{display:none}
+  main{padding:18px 14px 50px}
+  .chart-card,.chart-card.w4,.chart-card.w8{grid-column:span 12}
+  .dash-hero{grid-template-columns:1fr}
+}
+@media print{
+  .sidebar,.head-tools,#memBanner,.btn,.folha-head{cursor:default}
+  .sidebar,nav,.head-tools,#toasts{display:none!important}
+  main{padding:0;max-width:none}
+  .view{display:none!important}
+  #view-folha{display:block!important}
+  .folha-det{display:block!important}
+  .card,.kpi,.folha-grand{box-shadow:none}
+  body{background:#fff}
+}
+
+/* integração Marmaris: abas no topo, sem IA */
+.app{flex-direction:column}
+.sidebar{width:auto;height:auto;position:static;background:#fff;color:var(--ink);border-bottom:1px solid var(--line)}
+.brand,.side-foot{display:none}
+nav{flex-direction:row;overflow-x:auto;padding:4px 12px;gap:14px}
+.nav-btn{width:auto;white-space:nowrap;color:var(--muted);background:none!important;border-radius:0;padding:10px 2px;border-bottom:2px solid transparent;font-weight:500}
+.nav-btn svg{display:none}
+.nav-btn:hover{color:var(--ink)}
+.nav-btn.active{color:var(--ink);font-weight:700;border-bottom-color:var(--red);box-shadow:none}
+#btnIA,.cfg-ia{display:none!important}
+</style>
+</head>
+<body>
+<div class="app">
+  <aside class="sidebar">
+    <div class="brand">
+      <span class="mark"><span class="m">M</span>
+        <span><h1>Marmaris Viagens</h1><small>Comissionamento</small></span>
+      </span>
+    </div>
+    <nav>
+      <button class="nav-btn active" data-view="dashboard"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="7" height="9" rx="1.5"/><rect x="14" y="3" width="7" height="5" rx="1.5"/><rect x="14" y="12" width="7" height="9" rx="1.5"/><rect x="3" y="16" width="7" height="5" rx="1.5"/></svg>Dashboard</button>
+      <button class="nav-btn" data-view="lancamentos"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 5v14M5 12h14"/></svg>Lançamentos</button>
+      <button class="nav-btn" data-view="folha"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M7 3h8l4 4v14a1 1 0 0 1-1 1H7a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1z"/><path d="M14 3v5h5M9 13h6M9 17h6"/></svg>Folha do mês</button>
+      <button class="nav-btn" data-view="vendedoras"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="9" cy="8" r="3.2"/><path d="M3.5 20c.6-3.2 2.9-5 5.5-5s4.9 1.8 5.5 5"/><circle cx="17" cy="9" r="2.5"/><path d="M15.5 14.6c2.4.2 4.4 1.8 5 4.9"/></svg>Vendedoras</button>
+      <button class="nav-btn" data-view="config"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="3"/><path d="M19 12a7 7 0 0 0-.1-1.2l2-1.6-2-3.4-2.4 1a7 7 0 0 0-2-1.2L14 3h-4l-.5 2.6a7 7 0 0 0-2 1.2l-2.4-1-2 3.4 2 1.6A7 7 0 0 0 5 12c0 .4 0 .8.1 1.2l-2 1.6 2 3.4 2.4-1a7 7 0 0 0 2 1.2L10 21h4l.5-2.6a7 7 0 0 0 2-1.2l2.4 1 2-3.4-2-1.6c.1-.4.1-.8.1-1.2z"/></svg>Configurações</button>
+    </nav>
+    <div class="side-foot"><br><span id="buildTag" style="opacity:.6"></span></div>
+  </aside>
+
+  <main>
+    <div id="memBanner">O salvamento automático não está disponível neste navegador (modo de navegação privada, armazenamento bloqueado, ou similar). Os dados valem só para esta sessão — use Exportar backup em Configurações para não perder nada.</div>
+
+    <!-- ============ DASHBOARD ============ -->
+    <section class="view active" id="view-dashboard">
+      <div class="screen-head head-row">
+        <div>
+          <span class="eyebrow">Visão geral</span>
+          <h2>Dashboard</h2>
+          <p>Indicadores do mês selecionado e evolução histórica da equipe.</p>
+        </div>
+        <div class="head-tools">
+          <div class="field"><label for="dashMes">Mês de referência</label><select class="inp" id="dashMes"></select></div>
+        </div>
+      </div>
+      <div id="dashEmpty" class="empty" style="display:none"><b>Sem dados ainda</b>Cadastre as vendedoras e salve o primeiro lançamento mensal para o dashboard ganhar vida.</div>
+      <div id="dashContent">
+        <div class="dash-hero">
+          <div class="kpi-grid" id="kpiGrid"></div>
+          <div class="card chart-card evol-card"><div class="card-h"><h3>Evolução mensal · rentabilidade × folha</h3></div><div class="chart-box"><canvas id="cEvol"></canvas></div></div>
+        </div>
+        <div class="chart-grid">
+          <div class="card chart-card"><div class="card-h"><h3>Composição do pagamento</h3></div><div class="chart-box"><canvas id="cComp"></canvas></div></div>
+          <div class="card chart-card"><div class="card-h"><h3>Ranking do mês · rentabilidade</h3></div><div class="chart-box"><canvas id="cRank"></canvas></div></div>
+          <div class="card chart-card"><div class="card-h"><h3>Avaliações Google por mês</h3><span class="click-hint">Clique num mês para abrir por vendedora</span></div><div class="chart-box"><canvas id="cGoogle"></canvas></div></div>
+          <div class="card chart-card"><div class="card-h"><h3>Prospecção direta por mês (R$)</h3><span class="click-hint">Clique num mês para abrir por vendedora</span></div><div class="chart-box"><canvas id="cProsp"></canvas></div></div>
+          <div class="card chart-card w8"><div class="card-h"><h3>% da equipe batendo a meta (≥100%)</h3></div><div class="chart-box" style="height:210px"><canvas id="cMetaPct"></canvas></div></div>
+          <div class="card chart-card w4"><div class="card-h"><h3>Níveis da equipe</h3></div><div class="chart-box" style="height:210px"><canvas id="cNiveis"></canvas></div></div>
+        </div>
+        <div class="card" id="drillArea" style="display:none;margin-top:16px">
+          <div class="card-h"><h3 id="drillTitle">Detalhe</h3><button class="btn btn-ghost btn-sm" id="btnFecharDrill">Fechar</button></div>
+          <div class="card-b tbl-scroll" id="drillBody"></div>
+        </div>
+        <div class="card" style="margin-top:16px">
+          <div class="card-h"><h3>Insights do mês</h3><button class="btn btn-navy btn-sm" id="btnIA">✦ Análise com IA</button></div>
+          <div class="card-b">
+            <div class="insight-grid" id="insightsCards"></div>
+            <div id="iaBox" style="display:none;margin-top:16px;border-top:1px solid var(--line);padding-top:16px">
+              <div class="hint" id="iaStatus" style="margin-bottom:8px"></div>
+              <div class="ia-out" id="iaOut"></div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ============ LANÇAMENTOS ============ -->
+    <section class="view" id="view-lancamentos">
+      <div class="screen-head">
+        <span class="eyebrow">Entrada de dados</span>
+        <h2>Lançamento mensal</h2>
+        <p>Informe os resultados de cada vendedora. O cálculo é automático — salve o mês para levar tudo à folha e ao dashboard.</p>
+      </div>
+      <div class="card"><div class="card-b">
+        <div class="lan-row-head">
+          <div class="field"><label for="lanMes">Mês</label><input type="month" class="inp" id="lanMes"></div>
+          <button class="btn btn-ghost" id="btnCopiarMetas">Copiar metas do mês anterior</button>
+          <span class="hint" id="lanStatus"></span>
+        </div>
+        <div class="coletiva-box" id="coletivaWrap" style="display:none">
+          <b id="coletivaLbl">Fechamento de trimestre</b>
+          <div class="field" style="min-width:220px"><label for="lanColetiva">% de atingimento coletivo do trimestre</label><input type="number" step="0.1" min="0" class="inp inp-cream" id="lanColetiva" placeholder="ex.: 100"></div>
+          <span class="hint" id="coletivaHint"></span>
+        </div>
+        <div id="lanEmpty" class="empty" style="display:none"><b>Nenhuma vendedora ativa</b>Cadastre a equipe na tela Vendedoras para começar a lançar resultados.</div>
+        <div class="tbl-scroll" id="lanTblWrap">
+          <table class="tbl">
+            <thead><tr>
+              <th>Vendedora</th><th class="num">Meta do mês (R$)</th><th class="num">Rentabilidade (R$)</th><th class="num">Atingimento</th><th class="num">Aval. Google</th><th>Prospecções diretas (R$ por cliente)</th><th class="num">Variável do mês</th>
+            </tr></thead>
+            <tbody id="lanBody"></tbody>
+          </table>
+        </div>
+        <div id="lanForaWrap" style="margin-top:12px"></div>
+        <div class="lan-foot">
+          <div class="resumo-pill" id="lanResumo"></div>
+          <div style="display:flex;align-items:center;gap:12px">
+            <span id="lanDirty" class="badge badge-amber" style="display:none">● Alterações não salvas</span>
+            <button class="btn btn-red" id="btnSalvarMes">Salvar mês</button>
+          </div>
+        </div>
+        <div id="promoNotice" style="margin-top:14px"></div>
+      </div></div>
+    </section>
+
+    <!-- ============ FOLHA ============ -->
+    <section class="view" id="view-folha">
+      <div class="screen-head head-row">
+        <div>
+          <span class="eyebrow">Pagamento</span>
+          <h2>Folha do mês</h2>
+          <p>Salário fixo + comissão + bônus de cada vendedora, com o passo a passo de cada valor.</p>
+        </div>
+        <div class="head-tools">
+          <div class="field"><label for="folhaMes">Mês</label><select class="inp" id="folhaMes"></select></div>
+          <button class="btn btn-ghost" id="btnAtualizarFolha" title="Recarregar a lista de meses">↻ Atualizar lista</button>
+          <button class="btn btn-ghost" id="btnPrint">Imprimir / PDF</button>
+        </div>
+      </div>
+      <div id="folhaWrap"></div>
+      <details style="margin-top:22px">
+        <summary style="cursor:pointer;color:var(--muted);font-size:12.5px;font-weight:600">Diagnóstico do sistema (para suporte)</summary>
+        <div class="card" style="margin-top:10px"><div class="card-b" id="diagWrap" style="font-size:12.5px;color:var(--muted);line-height:1.8"></div></div>
+      </details>
+    </section>
+
+    <!-- ============ VENDEDORAS ============ -->
+    <section class="view" id="view-vendedoras">
+      <div class="screen-head head-row">
+        <div>
+          <span class="eyebrow">Equipe</span>
+          <h2>Vendedoras</h2>
+          <p>Cadastro com salário fixo e nível. Após <span id="regraPromoTxt">3</span> meses seguidos com meta batida (≥100%), o sistema sugere a promoção de nível.</p>
+        </div>
+        <div class="head-tools"><button class="btn btn-red" id="btnNovaVend">+ Nova vendedora</button></div>
+      </div>
+      <div id="vendWrap"></div>
+    </section>
+
+    <!-- ============ CONFIG ============ -->
+    <section class="view" id="view-config">
+      <div class="screen-head head-row">
+        <div>
+          <span class="eyebrow">Regras do jogo</span>
+          <h2>Configurações de metas</h2>
+          <p>Todas as tabelas são editáveis — os cálculos (inclusive de meses já salvos) sempre usam os valores atuais daqui.</p>
+        </div>
+        <div class="head-tools">
+          <span class="hint" id="cfgSavedAt"></span>
+          <button class="btn btn-red" id="btnSalvarConfig">💾 Salvar configurações</button>
+          <button class="btn btn-ghost" id="btnExportar">Exportar backup</button>
+          <button class="btn btn-ghost" id="btnImportar">Importar backup</button>
+          <button class="btn btn-danger-ghost" id="btnRestaurar">Restaurar tabelas padrão</button>
+        </div>
+      </div>
+      <div class="card cfg-section"><div class="card-h"><h3>Regra das faixas de meta (mensal e trimestral)</h3></div><div class="card-b regras-grid" id="cfgRegrasWrap"></div></div>
+      <div class="card cfg-section cfg-ia"><div class="card-h"><h3>Análise com IA (opcional)</h3><span class="hint">Fora do ambiente Claude, o botão "✦ Análise com IA" do Dashboard precisa de uma chave de API da Anthropic para funcionar. Crie uma em console.anthropic.com e cole abaixo — fica salva só neste navegador. Sem chave, o resto do sistema funciona normalmente.</span></div>
+        <div class="card-b"><div class="field" style="max-width:420px"><label for="cfgApiKey">Chave de API Anthropic</label><input type="password" class="inp inp-cream" id="cfgApiKey" placeholder="sk-ant-..." autocomplete="off"></div></div>
+      </div>
+      <div class="card cfg-section"><div class="card-h"><h3>1 · Rentabilidade — comissão base</h3><span class="hint">Cálculo progressivo: as faixas anteriores pagam integral e a faixa atual paga o % só sobre o que entrou nela. A última faixa é aberta — tudo que passar do início dela (acima de R$ 39.001) continua pagando o % dela, sem teto.</span></div><div class="card-b tbl-scroll" id="cfgRentWrap"></div></div>
+      <div class="card cfg-section"><div class="card-h"><h3>2 · Bônus meta mensal individual</h3><span class="hint">Valores por % de atingimento × nível (4 = inicial, 1 = máximo).</span></div><div class="card-b tbl-scroll" id="cfgMensalWrap"></div></div>
+      <div class="card cfg-section"><div class="card-h"><h3>3 · Bônus meta trimestral individual</h3><span class="hint">Pago nos fechamentos (mar, jun, set, dez). A linha de 105% foi sugerida — ajuste se quiser.</span></div><div class="card-b tbl-scroll" id="cfgTrimWrap"></div></div>
+      <div class="card cfg-section"><div class="card-h"><h3>4 · Prospecção direta</h3><span class="hint">Bônus por cliente prospectado, conforme a rentabilidade daquele cliente. Somam-se todos os clientes do mês.</span></div><div class="card-b tbl-scroll" id="cfgProspWrap"></div></div>
+      <div class="card cfg-section"><div class="card-h"><h3>5 · Meta trimestral coletiva</h3><span class="hint" id="coletivaCfgHint"></span></div><div class="card-b tbl-scroll" id="cfgColetivaWrap"></div></div>
+      <div class="card cfg-section"><div class="card-h"><h3>6 · Avaliações Google mensal</h3></div><div class="card-b tbl-scroll" id="cfgGoogleWrap"></div></div>
+    </section>
+  </main>
+</div>
+
+<!-- Modal vendedora -->
+<div class="modal-bg" id="mVend">
+  <div class="modal">
+    <div class="modal-h"><span id="mVendTitle">Nova vendedora</span><button data-close="mVend" aria-label="Fechar">×</button></div>
+    <div class="modal-b">
+      <input type="hidden" id="vId">
+      <div class="field"><label for="vNome">Nome</label><input class="inp" id="vNome" placeholder="ex.: Ana Paula"></div>
+      <div class="field"><label for="vSalario">Salário fixo (R$)</label><input type="text" inputmode="decimal" class="inp inp-cream" id="vSalario" placeholder="ex.: 2200,00"></div>
+      <div class="field"><label for="vNivel">Nível de graduação</label>
+        <select class="inp" id="vNivel">
+          <option value="4">Nível 4 — inicial</option>
+          <option value="3">Nível 3</option>
+          <option value="2">Nível 2</option>
+          <option value="1">Nível 1 — máximo</option>
+        </select>
+      </div>
+      <label style="display:flex;gap:9px;align-items:center;font-weight:600;color:var(--navy)"><input type="checkbox" id="vAtiva" checked style="width:17px;height:17px;accent-color:var(--red)"> Ativa (entra nos lançamentos e na divisão da coletiva)</label>
+    </div>
+    <div class="modal-f">
+      <button class="btn btn-danger-ghost" id="btnExcluirVend" style="margin-right:auto;display:none">Excluir</button>
+      <button class="btn btn-ghost" data-close="mVend">Cancelar</button>
+      <button class="btn btn-red" id="btnSalvarVend">Salvar</button>
+    </div>
+  </div>
+</div>
+
+<!-- Modal backup -->
+<div class="modal-bg" id="mBackup">
+  <div class="modal wide">
+    <div class="modal-h"><span id="mBackupTitle">Backup</span><button data-close="mBackup" aria-label="Fechar">×</button></div>
+    <div class="modal-b">
+      <p class="hint" id="backupHint"></p>
+      <textarea class="inp" id="backupTa" rows="10" style="font-family:ui-monospace,Consolas,monospace;font-size:12px"></textarea>
+    </div>
+    <div class="modal-f">
+      <button class="btn btn-ghost" data-close="mBackup">Fechar</button>
+      <button class="btn btn-navy" id="btnBackupCopiar" style="display:none">Copiar</button>
+      <button class="btn btn-red" id="btnBackupAplicar" style="display:none">Aplicar backup</button>
+    </div>
+  </div>
+</div>
+
+<!-- Modal de confirmação (o confirm() nativo é bloqueado neste ambiente) -->
+<div class="modal-bg" id="mConfirm">
+  <div class="modal">
+    <div class="modal-h"><span>Confirmar ação</span></div>
+    <div class="modal-b"><p id="confirmMsg" style="font-size:14px;line-height:1.6"></p></div>
+    <div class="modal-f">
+      <button class="btn btn-ghost" id="btnConfNo">Cancelar</button>
+      <button class="btn btn-red" id="btnConfYes">Confirmar</button>
+    </div>
+  </div>
+</div>
+
+<div id="toasts"></div>
+<script id="app">
+'use strict';
+/* =========================================================
+   Sistema de Comissionamento · Marmaris Viagens
+   ========================================================= */
+
+const STORAGE_KEY = 'marmaris-comissionamento';
+const BUILD_TAG = '2026-09-10 · v-folha-diagnostico (versão portátil)';
+// Se você colar aqui o conteúdo de um backup exportado (Configurações → Exportar backup),
+// o sistema importa automaticamente na primeira vez que abrir neste navegador.
+// Deixe como "null" para começar vazio e importar manualmente pela tela (recomendado).
+const MIGRACAO_AUTOMATICA = null;
+const NIVEIS = [4,3,2,1];
+
+const DEFAULT_CONFIG = {
+  rentabilidade: [
+    {de:0,     ate:8000,  pct:7},
+    {de:8001,  ate:11000, pct:12},
+    {de:11001, ate:16000, pct:15},
+    {de:16001, ate:23000, pct:18},
+    {de:23001, ate:30000, pct:21},
+    {de:30001, ate:39000, pct:24},
+    {de:39001, ate:59015, pct:27}
+  ],
+  metaMensal: [
+    {pct:70,  rotulo:'',                    n:{4:300, 3:400, 2:500, 1:650}},
+    {pct:85,  rotulo:'',                    n:{4:400, 3:500, 2:650, 1:800}},
+    {pct:100, rotulo:'Meta Base',           n:{4:700, 3:900, 2:1000,1:1150}},
+    {pct:105, rotulo:'Meta Desenvolvimento',n:{4:800, 3:1000,2:1150,1:1300}},
+    {pct:115, rotulo:'Meta Crescimento',    n:{4:950, 3:1100,2:1300,1:1450}},
+    {pct:150, rotulo:'Meta Aceleração',     n:{4:1200,3:1400,2:1600,1:1900}},
+    {pct:154, rotulo:'Super Meta',          n:{4:1300,3:1500,2:1700,1:2100}},
+    {pct:158, rotulo:'Super Meta',          n:{4:1400,3:1600,2:1800,1:2300}},
+    {pct:162, rotulo:'Super Meta',          n:{4:1550,3:1750,2:2000,1:2500}}
+  ],
+  metaTrimestral: [
+    {pct:70,  rotulo:'',                    n:{4:550, 3:750, 2:900, 1:1150}},
+    {pct:85,  rotulo:'',                    n:{4:750, 3:950, 2:1150,1:1350}},
+    {pct:100, rotulo:'Meta Base',           n:{4:1200,3:1400,2:1600,1:1800}},
+    {pct:105, rotulo:'Sugerida',            n:{4:1300,3:1550,2:1750,1:1950}},
+    {pct:115, rotulo:'Meta Desenvolvimento',n:{4:1400,3:1700,2:1900,1:2100}},
+    {pct:150, rotulo:'Meta Crescimento',    n:{4:1800,3:2200,2:2500,1:2800}},
+    {pct:154, rotulo:'Super Meta',          n:{4:2000,3:2400,2:2750,1:3100}},
+    {pct:158, rotulo:'Super Meta',          n:{4:2200,3:2600,2:2950,1:3300}},
+    {pct:162, rotulo:'Super Meta',          n:{4:2500,3:2900,2:3200,1:3700}}
+  ],
+  prospeccao: [
+    {ate:1500, bonus:50},
+    {ate:2500, bonus:80},
+    {ate:5000, bonus:100},
+    {ate:null, bonus:150}
+  ],
+  coletiva: {
+    T1:{f85:4508.40, f100:6240.00,  f120:8985.60},
+    T2:{f85:6215.31, f100:8602.50,  f120:12387.60},
+    T3:{f85:6215.31, f100:8602.50,  f120:12387.60},
+    T4:{f85:10669.52,f100:14767.50, f120:21265.20}
+  },
+  google: [
+    {min:1,  max:3,   bonus:100},
+    {min:4,  max:6,   bonus:125},
+    {min:7,  max:9,   bonus:150},
+    {min:10, max:14,  bonus:300},
+    {min:15, max:null,bonus:500}
+  ],
+  colaboradores: [],
+  regras: { arredondamento:'piso', mesesPromocao:3 }
+};
+
+let state = {
+  config: structuredClone(DEFAULT_CONFIG),
+  vendedoras: [],   // {id,nome,salario,nivel,ativa,promocoes:[{mes,de,para}]}
+  lancamentos: {}   // 'AAAA-MM': {coletivaPct:null, vend:{id:{meta,rent,aval,prosp:[],nivel,salario}}}
+};
+let memoryOnly = false;
+let editor = { mes:null, coletivaPct:null, rows:{} }; // estado da tela de lançamentos
+let editorSujo = false; // true quando há edição no lançamento ainda não salva com "Salvar mês"
+function marcarSujo(){
+  editorSujo = true;
+  const el = $('#lanDirty'); if(el) el.style.display = 'inline-flex';
+}
+function limparSujo(){
+  editorSujo = false;
+  const el = $('#lanDirty'); if(el) el.style.display = 'none';
+}
+const CH = {}; // registro de gráficos
+
+/* ================= Utilidades ================= */
+const $  = s => document.querySelector(s);
+const $$ = s => Array.from(document.querySelectorAll(s));
+const fmtBRL = v => (v==null||isNaN(v)) ? '—' : v.toLocaleString('pt-BR',{style:'currency',currency:'BRL'});
+const fmtNum = (v,d=1) => (v==null||isNaN(v)) ? '—' : v.toLocaleString('pt-BR',{maximumFractionDigits:d,minimumFractionDigits:0});
+const fmtPct = v => (v==null||isNaN(v)) ? '—' : fmtNum(v,1)+'%';
+const esc = s => String(s??'').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+// Interpreta números digitados em qualquer formato comum no Brasil: "2200", "2200.5",
+// "2200,50", "2.200,50" (milhar+decimal) — decide pelo separador que aparece por último.
+function parseNumeroBR(v){
+  if(v==null) return null;
+  if(typeof v === 'number') return isNaN(v) ? null : v;
+  let s = String(v).trim();
+  if(s==='') return null;
+  s = s.replace(/[^\d,.\-]/g,'');
+  if(s==='' || s==='-') return null;
+  const p = s.lastIndexOf(','), d = s.lastIndexOf('.');
+  if(p > d){
+    s = s.replace(/\./g,'').replace(',', '.');            // vírgula é o decimal; pontos são milhar
+  } else if(d > p){
+    const grupos = s.split('.');
+    // padrão brasileiro de milhar: todo grupo após o primeiro ponto tem exatamente 3 dígitos
+    const ehMilhar = grupos.length>1 && grupos.slice(1).every(g=>g.length===3) && grupos[0].length<=3;
+    s = ehMilhar ? s.replace(/\./g,'') : s;                 // senão, o único ponto é o decimal (deixa como está)
+  }
+  const n = parseFloat(s);
+  return isNaN(n) ? null : n;
+}
+const num = v => { const n = parseNumeroBR(v); return n==null ? 0 : n; };
+const numOrNull = v => parseNumeroBR(v);
+// Campos de dinheiro/percentual não podem ser <input type="number">: esse tipo de campo
+// apaga o valor sozinho se a pessoa digitar vírgula (formato BR) ou "2.200" para 2200.
+// Troca para texto com teclado numérico, mantendo number só nos campos de contagem inteira (.num-int).
+function liberarFormatoBR(root){
+  (root||document).querySelectorAll('input[type="number"]:not(.num-int)').forEach(el=>{
+    el.setAttribute('type','text'); el.setAttribute('inputmode','decimal');
+  });
+}
+const uid = () => 'v' + Date.now().toString(36) + Math.random().toString(36).slice(2,7);
+
+const MESES_ABR = ['jan','fev','mar','abr','mai','jun','jul','ago','set','out','nov','dez'];
+const mesNum   = k => parseInt(k.slice(5,7),10);
+const anoNum   = k => parseInt(k.slice(0,4),10);
+const labelMes = k => MESES_ABR[mesNum(k)-1] + '/' + anoNum(k);
+const labelMesLongo = k => ['janeiro','fevereiro','março','abril','maio','junho','julho','agosto','setembro','outubro','novembro','dezembro'][mesNum(k)-1] + ' de ' + anoNum(k);
+const trimestreDe = k => 'T' + Math.ceil(mesNum(k)/3);
+const isFechamento = k => mesNum(k) % 3 === 0;
+const mesesDoTrimestre = k => { const m = mesNum(k), a = anoNum(k), t0 = m - ((m-1)%3);
+  return [t0,t0+1,t0+2].map(x => a + '-' + String(x).padStart(2,'0')); };
+const mesAnterior = k => { let m = mesNum(k)-1, a = anoNum(k); if(m===0){m=12;a--;} return a+'-'+String(m).padStart(2,'0'); };
+const chavesSalvas = () => Object.keys(state.lancamentos).sort();
+const hojeMes = () => { const d=new Date(); return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0'); };
+
+function toast(msg, tipo){ const t=document.createElement('div'); t.className='toast'+(tipo?' '+tipo:''); t.textContent=msg;
+  $('#toasts').appendChild(t); setTimeout(()=>{ t.style.opacity='0'; t.style.transition='opacity .3s'; setTimeout(()=>t.remove(),320); }, 3400); }
+
+let confirmResolver = null;
+function confirmar(msg){
+  $('#confirmMsg').textContent = msg;
+  $('#mConfirm').classList.add('open');
+  return new Promise(res => { confirmResolver = res; });
+}
+function resolverConfirm(v){
+  $('#mConfirm').classList.remove('open');
+  if(confirmResolver){ const r = confirmResolver; confirmResolver = null; r(v); }
+}
+
+/* ================= Persistência (versão portátil — localStorage do navegador) =================
+   Esta versão roda fora do ambiente Claude: troca window.storage por localStorage,
+   que funciona em qualquer servidor, computador ou hospedagem. Os dados ficam salvos
+   neste navegador/computador específico — use Exportar backup para levar para outro lugar. */
+let saveTimer = null;
+async function gravar(){
+  try { parent.postMessage({type:'com-save', data:{v:1, ...state}}, '*'); } catch(e){}
+}
+function persist(){ clearTimeout(saveTimer); saveTimer = setTimeout(gravar, 400); }
+function persistAgora(){ clearTimeout(saveTimer); saveTimer = null; return gravar(); }
+
+function atualizarCfgSavedAt(){
+  const el = $('#cfgSavedAt'); if(!el) return;
+  const agora = new Date();
+  el.textContent = 'Salvo às ' + agora.toLocaleTimeString('pt-BR',{hour:'2-digit',minute:'2-digit'});
+}
+async function salvarConfigManual(){
+  await persistAgora();
+  atualizarCfgSavedAt();
+  toast('Configurações salvas.','ok');
+}
+
+async function carregar(){
+  const d = await new Promise(res => {
+    window.addEventListener('message', function h(e){ if(e.data && e.data.type==='com-data'){ window.removeEventListener('message', h); res(e.data.data); } });
+    parent.postMessage({type:'com-ready'}, '*');
+  });
+  try {
+    if(d && d.config) state.config = mesclarConfig(d.config);
+    if(d && Array.isArray(d.vendedoras)) state.vendedoras = d.vendedoras;
+    if(d && d.lancamentos) state.lancamentos = d.lancamentos;
+  } catch(e){}
+}
+function mesclarConfig(c){ const base = structuredClone(DEFAULT_CONFIG);
+  for(const k of Object.keys(base)){ if(c[k]!=null) base[k] = c[k]; }
+  if(!base.regras.arredondamento) base.regras.arredondamento='piso';
+  if(!base.regras.mesesPromocao) base.regras.mesesPromocao=3;
+  return base; }
+
+/* ================= Motor de cálculo ================= */
+// Comissão de rentabilidade: soma acumulada das faixas até a faixa em que o valor caiu.
+function tabelaRentCalculada(){
+  let acum = 0;
+  return state.config.rentabilidade.map((f,i) => {
+    const largura = Math.max(0, num(f.ate) - num(f.de));
+    const comFaixa = largura * num(f.pct) / 100;
+    acum += comFaixa;
+    return {...f, idx:i+1, largura, comFaixa, comTotal:acum};
+  });
+}
+function comissaoRentabilidade(valor){
+  const tab = tabelaRentCalculada();
+  if(!tab.length || valor==null || valor<=0) return {valor:0, faixa:null, info:'Sem rentabilidade no mês.'};
+  let alvo = tab[tab.length-1];
+  for(const f of tab){ if(valor <= f.ate){ alvo = f; break; } }
+  const acima = valor > tab[tab.length-1].ate;
+  const anteriores = alvo.comTotal - alvo.comFaixa; // faixas completas abaixo da atual
+  const dentro = Math.max(0, (acima ? valor : Math.min(valor, alvo.ate)) - alvo.de);
+  const parcial = dentro * num(alvo.pct) / 100;
+  const total = anteriores + parcial;
+  let info;
+  if(alvo.idx === 1) info = fmtBRL(valor)+' → faixa 1: '+fmtNum(alvo.pct)+'% de '+fmtBRL(dentro)+' = '+fmtBRL(total);
+  else info = fmtBRL(valor)+' → faixas 1–'+(alvo.idx-1)+' completas ('+fmtBRL(anteriores)+') + '+fmtNum(alvo.pct)+'% sobre '+fmtBRL(dentro)+' na faixa '+alvo.idx+' = '+fmtBRL(total)+(acima?' — última faixa aberta, mantém '+fmtNum(alvo.pct)+'%':'');
+  return { valor: total, faixa: alvo.idx, info };
+}
+
+// Bônus por faixa de % (mensal e trimestral individual)
+function bonusFaixaMeta(pctAting, nivel, tabela){
+  if(pctAting==null || isNaN(pctAting)) return {bonus:0, faixaPct:null, motivo:'meta não informada'};
+  const bands = [...tabela].filter(b=>b.pct!=null).sort((a,b)=>a.pct-b.pct);
+  if(!bands.length) return {bonus:0, faixaPct:null, motivo:'tabela vazia'};
+  if(pctAting < bands[0].pct) return {bonus:0, faixaPct:null, motivo:'abaixo de '+fmtNum(bands[0].pct)+'% — sem bônus'};
+  let chosen = null;
+  if(state.config.regras.arredondamento === 'teto'){
+    chosen = bands.find(b => pctAting <= b.pct) || bands[bands.length-1];
+  } else {
+    for(const b of bands){ if(pctAting >= b.pct) chosen = b; }
+  }
+  return {bonus: num(chosen.n[nivel]), faixaPct: chosen.pct,
+    motivo: 'faixa '+fmtNum(chosen.pct)+'% ('+(state.config.regras.arredondamento==='teto'?'regra: faixa seguinte':'regra: faixa atingida')+'), nível '+nivel};
+}
+
+function bonusProspeccaoCliente(v){
+  if(v==null || v<=0) return 0;
+  for(const f of state.config.prospeccao){
+    if(f.ate==null || v <= num(f.ate)) return num(f.bonus);
+  }
+  return 0;
+}
+function bonusProspeccao(lista){
+  const vals = (lista||[]).filter(v=>v>0);
+  const total = vals.reduce((s,v)=>s+bonusProspeccaoCliente(v),0);
+  return {bonus:total, qtd:vals.length, somaRent:vals.reduce((s,v)=>s+v,0),
+    info: vals.length ? vals.length+' cliente'+(vals.length>1?'s':'')+' ('+vals.map(v=>fmtBRL(v)).join(' + ')+') → '+vals.map(v=>fmtBRL(bonusProspeccaoCliente(v))).join(' + ') : 'nenhuma prospecção no mês'};
+}
+
+function bonusGoogle(qtd){
+  qtd = Math.max(0, Math.round(num(qtd)));
+  if(qtd<=0) return {bonus:0, meta:null, info:'sem avaliações no mês'};
+  const idx = state.config.google.findIndex(f => qtd >= num(f.min) && (f.max==null || qtd <= num(f.max)));
+  if(idx<0) return {bonus:0, meta:null, info:qtd+' avaliações — fora das faixas'};
+  const f = state.config.google[idx];
+  return {bonus:num(f.bonus), meta:idx+1, info:qtd+' avaliações → Meta '+['I','II','III','IV','V','VI','VII'][idx]};
+}
+
+function faixaColetiva(pct){
+  if(pct==null || isNaN(pct)) return null;
+  if(pct >= 120) return 'f120';
+  if(pct >= 100) return 'f100';
+  if(pct >= 85)  return 'f85';
+  return 'zero';
+}
+
+// Trimestral individual: soma da rentabilidade ÷ soma das metas dos meses salvos do trimestre
+function atingimentoTrimestral(vId, chaveFech){
+  const meses = mesesDoTrimestre(chaveFech);
+  let rent = 0, meta = 0, usados = [];
+  for(const mk of meses){
+    const lan = state.lancamentos[mk];
+    const d = (mk===editor.mes && editor.rows[vId]) ? editor.rows[vId] : (lan && lan.vend[vId]);
+    if(d){ rent += num(d.rent); meta += num(d.meta); usados.push(mk); }
+  }
+  if(meta <= 0) return {pct:null, rent, meta, usados};
+  return {pct: rent/meta*100, rent, meta, usados};
+}
+
+// Cálculo completo de um mês (usa editor se for o mês aberto na tela de lançamentos)
+function calcMes(chave, usarEditor){
+  const lan = state.lancamentos[chave];
+  const fonteVend = usarEditor ? editor.rows : (lan ? lan.vend : null);
+  if(!fonteVend || !Object.keys(fonteVend).length) return null;
+  const coletivaPct = usarEditor ? editor.coletivaPct : (lan ? lan.coletivaPct : null);
+  const fech = isFechamento(chave);
+  const ids = Object.keys(fonteVend);
+  const nPagas = ids.length;
+  const colabs = (state.config.colaboradores||[]).filter(c=>c.ativo!==false);
+  const nColab = colabs.length;
+  const nRateio = nPagas + nColab;
+  const rateioTxt = nRateio+' ('+nPagas+' vendedoras'+(nColab?' + '+nColab+' colaborador'+(nColab>1?'es':''):'')+')';
+  const T = trimestreDe(chave);
+  const fxCol = fech ? faixaColetiva(coletivaPct) : null;
+  const colTotal = (fxCol && fxCol!=='zero') ? num((state.config.coletiva[T]||{})[fxCol]) : 0;
+
+  const porVend = ids.map(id => {
+    const d = fonteVend[id];
+    const cad = state.vendedoras.find(v=>v.id===id);
+    const nome = cad ? cad.nome : (d.nome || 'Vendedora removida');
+    const nivel = d.nivel || (cad ? cad.nivel : 4);
+    const salario = (d.salario!=null) ? num(d.salario) : (cad ? num(cad.salario) : 0);
+    const meta = num(d.meta), rent = num(d.rent);
+    const ating = meta>0 ? rent/meta*100 : null;
+
+    const com = comissaoRentabilidade(rent);
+    const bm  = bonusFaixaMeta(ating, nivel, state.config.metaMensal);
+    const bp  = bonusProspeccao(d.prosp);
+    const bg  = bonusGoogle(d.aval);
+
+    let bTri = {bonus:0, info:null};
+    if(fech){
+      const at = atingimentoTrimestral(id, chave);
+      if(at.pct==null){ bTri.info = 'metas do trimestre não informadas'; }
+      else {
+        const r = bonusFaixaMeta(at.pct, nivel, state.config.metaTrimestral);
+        bTri = {bonus:r.bonus, info: fmtPct(at.pct)+' no trimestre ('+at.usados.map(labelMes).join(' + ')+') → '+(r.faixaPct!=null ? r.motivo : r.motivo)};
+      }
+    }
+    let bCol = {bonus:0, info:null};
+    if(fech){
+      if(coletivaPct==null) bCol.info = '% coletivo do trimestre não informado';
+      else if(fxCol==='zero') bCol.info = fmtPct(coletivaPct)+' — abaixo de 85%, sem bônus coletivo';
+      else bCol = {bonus: colTotal/nRateio, info: fmtPct(coletivaPct)+' → faixa '+fxCol.slice(1)+'% → '+fmtBRL(colTotal)+' ÷ '+rateioTxt};
+    }
+
+    const totalVar = com.valor + bm.bonus + bp.bonus + bg.bonus + bTri.bonus + bCol.bonus;
+    return { id, nome, nivel, salario, meta, rent, ating,
+      comissao:com.valor, comInfo:com.info,
+      bMensal:bm.bonus, bMensalInfo: ating==null ? bm.motivo : fmtPct(ating)+' → '+bm.motivo + (bm.faixaPct==null?'':''),
+      bProsp:bp.bonus, prospInfo:bp.info, prospQtd:bp.qtd, prospRent:bp.somaRent,
+      bGoogle:bg.bonus, googleInfo:bg.info, aval:Math.max(0,Math.round(num(d.aval))),
+      bTri:bTri.bonus, bTriInfo:bTri.info,
+      bCol:bCol.bonus, bColInfo:bCol.info,
+      totalVar, totalPagar: salario + totalVar };
+  }).sort((a,b)=>a.nome.localeCompare(b.nome,'pt-BR'));
+
+  const tot = porVend.reduce((s,v)=>({
+    salario:s.salario+v.salario, comissao:s.comissao+v.comissao, bMensal:s.bMensal+v.bMensal,
+    bProsp:s.bProsp+v.bProsp, bGoogle:s.bGoogle+v.bGoogle, bTri:s.bTri+v.bTri, bCol:s.bCol+v.bCol,
+    totalVar:s.totalVar+v.totalVar, totalPagar:s.totalPagar+v.totalPagar,
+    rent:s.rent+v.rent, meta:s.meta+v.meta, aval:s.aval+v.aval, prospQtd:s.prospQtd+v.prospQtd, prospRent:s.prospRent+v.prospRent
+  }),{salario:0,comissao:0,bMensal:0,bProsp:0,bGoogle:0,bTri:0,bCol:0,totalVar:0,totalPagar:0,rent:0,meta:0,aval:0,prospQtd:0,prospRent:0});
+  const comMeta = porVend.filter(v=>v.ating!=null);
+  tot.atingMedio = comMeta.length ? comMeta.reduce((s,v)=>s+v.ating,0)/comMeta.length : null;
+  tot.pctBatendo = comMeta.length ? comMeta.filter(v=>v.ating>=100).length/comMeta.length*100 : null;
+
+  const colabShare = (fech && fxCol && fxCol!=='zero' && nColab) ? colTotal/nRateio : 0;
+  tot.coletivaColab = colabShare * nColab;
+  tot.totalGeral = tot.totalPagar + tot.coletivaColab;
+
+  return { chave, fech, coletivaPct, nPagas, nColab, nRateio, colabShare, colaboradores:colabs, porVend, tot };
+}
+
+/* ============ Sequência de metas e promoção ============ */
+function streakDe(vId){
+  const v = state.vendedoras.find(x=>x.id===vId);
+  if(!v) return {streak:0, meses:[]};
+  const ultimaPromo = (v.promocoes||[]).length ? v.promocoes[v.promocoes.length-1].mes : null;
+  const chaves = chavesSalvas().filter(k => !ultimaPromo || k > ultimaPromo);
+  let streak = 0, meses = [];
+  for(let i = chaves.length-1; i >= 0; i--){
+    const d = state.lancamentos[chaves[i]].vend[vId];
+    if(!d) break;
+    const meta = num(d.meta);
+    if(meta > 0 && num(d.rent)/meta >= 1){ streak++; meses.unshift(chaves[i]); }
+    else break;
+  }
+  return {streak, meses};
+}
+function elegiveisPromocao(){
+  return state.vendedoras.filter(v => v.ativa && v.nivel > 1 && streakDe(v.id).streak >= num(state.config.regras.mesesPromocao))
+    .map(v => ({...v, streak:streakDe(v.id).streak}));
+}
+function promover(vId){
+  const v = state.vendedoras.find(x=>x.id===vId);
+  if(!v || v.nivel<=1) return;
+  const de = v.nivel, para = v.nivel-1;
+  v.promocoes = v.promocoes||[];
+  const ult = chavesSalvas().slice(-1)[0] || hojeMes();
+  v.promocoes.push({mes:ult, de, para});
+  v.nivel = para;
+  persistAgora(); toast(v.nome+' promovida: nível '+de+' → '+para,'ok');
+  renderVendedoras(); renderTudoDependente();
+}
+
+/* =========================================================
+   RENDERIZAÇÃO · Vendedoras
+   ========================================================= */
+function renderVendedoras(){
+  $('#regraPromoTxt').textContent = state.config.regras.mesesPromocao;
+  const wrap = $('#vendWrap');
+  if(!state.vendedoras.length){
+    wrap.innerHTML = '<div class="empty"><b>Nenhuma vendedora cadastrada</b>Clique em “+ Nova vendedora” para montar a equipe. Todas começam no nível 4.</div>';
+    return;
+  }
+  const eleg = new Set(elegiveisPromocao().map(v=>v.id));
+  wrap.innerHTML = '<div class="vend-grid">' + state.vendedoras
+    .slice().sort((a,b)=>a.nome.localeCompare(b.nome,'pt-BR'))
+    .map(v => {
+      const st = streakDe(v.id);
+      const stBadge = st.streak>0
+        ? '<span class="badge badge-green">'+st.streak+' m'+(st.streak>1?'eses':'ês')+' seguidos ≥100%</span>'
+        : '<span class="badge badge-off">sem sequência ativa</span>';
+      const promo = eleg.has(v.id)
+        ? '<div class="promo-flag"><span>Completou '+st.streak+' meses com meta batida — pronta para o nível '+(v.nivel-1)+'.</span><button class="btn btn-red btn-sm" data-promo="'+v.id+'">Promover</button></div>'
+        : '';
+      return '<div class="card vend-card">' +
+        '<div class="vend-top"><h4>'+esc(v.nome)+'</h4>'+(v.ativa?'':'<span class="badge badge-off">inativa</span>')+'</div>' +
+        '<div class="vend-meta"><span class="badge badge-nivel">Nível '+v.nivel+'</span>'+stBadge+'</div>' +
+        '<div class="vend-sal">Salário fixo: <b class="money">'+fmtBRL(num(v.salario))+'</b></div>' +
+        promo +
+        '<div class="vend-actions"><button class="btn btn-ghost btn-sm" data-edit="'+v.id+'">Editar</button></div>' +
+      '</div>';
+    }).join('') + '</div>';
+}
+
+function abrirModalVend(id){
+  const v = id ? state.vendedoras.find(x=>x.id===id) : null;
+  $('#mVendTitle').textContent = v ? 'Editar vendedora' : 'Nova vendedora';
+  $('#vId').value = v ? v.id : '';
+  $('#vNome').value = v ? v.nome : '';
+  $('#vSalario').value = v ? v.salario : '';
+  $('#vNivel').value = v ? v.nivel : 4;
+  $('#vAtiva').checked = v ? !!v.ativa : true;
+  const temLan = v && chavesSalvas().some(k => state.lancamentos[k].vend[v.id]);
+  $('#btnExcluirVend').style.display = v ? 'inline-flex' : 'none';
+  $('#btnExcluirVend').dataset.temlan = temLan ? '1' : '0';
+  $('#mVend').classList.add('open');
+  setTimeout(()=>$('#vNome').focus(),50);
+}
+function salvarVend(){
+  const nome = $('#vNome').value.trim();
+  if(!nome){ toast('Informe o nome da vendedora.','err'); return; }
+  const id = $('#vId').value;
+  const dados = { nome, salario:num($('#vSalario').value), nivel:parseInt($('#vNivel').value,10), ativa:$('#vAtiva').checked };
+  if(id){ const v = state.vendedoras.find(x=>x.id===id); Object.assign(v, dados); }
+  else state.vendedoras.push({ id:uid(), promocoes:[], ...dados });
+  persistAgora(); $('#mVend').classList.remove('open');
+  toast('Cadastro salvo.','ok');
+  renderVendedoras(); montarEditorLancamento(); renderTudoDependente();
+}
+async function excluirVend(){
+  const id = $('#vId').value; if(!id) return;
+  const v = state.vendedoras.find(x=>x.id===id); if(!v) return;
+  const msg = $('#btnExcluirVend').dataset.temlan==='1'
+    ? v.nome+' tem meses lançados. Excluir remove o cadastro, mas o histórico dos meses salvos é mantido. Prefira marcá-la como "inativa" para tirá-la dos próximos meses. Excluir mesmo assim?'
+    : 'Excluir '+v.nome+'?';
+  if(!(await confirmar(msg))) return;
+  state.vendedoras = state.vendedoras.filter(x=>x.id!==id);
+  persistAgora(); $('#mVend').classList.remove('open');
+  toast(v.nome+' excluída.','ok');
+  renderVendedoras(); montarEditorLancamento(); renderTudoDependente();
+}
+
+/* =========================================================
+   RENDERIZAÇÃO · Configurações
+   ========================================================= */
+function renderConfig(){
+  renderRegras(); renderCfgRent(); renderCfgMeta('metaMensal', '#cfgMensalWrap');
+  renderCfgMeta('metaTrimestral', '#cfgTrimWrap'); renderCfgProsp(); renderCfgColetiva(); renderCfgGoogle();
+}
+function renderRegras(){
+  const r = state.config.regras.arredondamento;
+  $('#cfgRegrasWrap').innerHTML =
+    '<label class="radio-card'+(r==='piso'?' sel':'')+'"><input type="radio" name="rArred" value="piso" '+(r==='piso'?'checked':'')+'><span><b>Faixa atingida (piso) — recomendada</b><span>Paga a maior faixa que a vendedora de fato alcançou. Ex.: 110% → faixa de 105% · 84% → faixa de 70%. Abaixo de 70%, sem bônus.</span></span></label>' +
+    '<label class="radio-card'+(r==='teto'?' sel':'')+'"><input type="radio" name="rArred" value="teto" '+(r==='teto'?'checked':'')+'><span><b>Faixa seguinte (teto)</b><span>Arredonda para a próxima faixa acima. Ex.: 110% → faixa de 115% · 71% → faixa de 85%. Abaixo de 70%, sem bônus.</span></span></label>' +
+    '<div class="field" style="max-width:320px"><label>Meses seguidos ≥100% para sugerir promoção de nível</label><input type="number" min="1" step="1" class="inp inp-cream num-int" id="cfgPromoMeses" value="'+state.config.regras.mesesPromocao+'"></div>';
+  liberarFormatoBR($('#cfgRegrasWrap'));
+}
+function renderCfgRent(){
+  const tab = tabelaRentCalculada();
+  $('#cfgRentWrap').innerHTML = '<table class="tbl"><thead><tr><th>Faixa</th><th class="num">De (R$)</th><th class="num">Até (R$)</th><th class="num">% comissão</th><th class="num">Comissão da faixa</th><th class="num">Comissão total</th><th></th></tr></thead><tbody>' +
+    tab.map((f,i) =>
+      '<tr><td class="row-lbl">'+f.idx+'</td>' +
+      '<td class="num"><input class="cell" type="number" step="0.01" data-cfg="rent" data-i="'+i+'" data-f="de" value="'+f.de+'"></td>' +
+      '<td class="num"><input class="cell" type="number" step="0.01" data-cfg="rent" data-i="'+i+'" data-f="ate" value="'+f.ate+'"></td>' +
+      '<td class="num"><input class="cell" type="number" step="0.5" data-cfg="rent" data-i="'+i+'" data-f="pct" value="'+f.pct+'"></td>' +
+      '<td class="num calc-col">'+fmtBRL(f.comFaixa)+'</td>' +
+      '<td class="num calc-col"><b>'+fmtBRL(f.comTotal)+'</b></td>' +
+      '<td><button class="btn btn-danger-ghost btn-sm" data-del="rent" data-i="'+i+'" title="Remover faixa">×</button></td></tr>'
+    ).join('') + '</tbody></table>' +
+    '<div style="margin-top:12px"><button class="btn btn-ghost btn-sm" data-add="rent">+ Adicionar faixa</button></div>';
+  liberarFormatoBR($('#cfgRentWrap'));
+}
+function renderCfgMeta(chave, sel){
+  const rows = state.config[chave];
+  $(sel).innerHTML = '<table class="tbl"><thead><tr><th>Meta</th><th class="num">% atingimento</th>' +
+    NIVEIS.map(n=>'<th class="num">Nível '+n+'</th>').join('') + '<th></th></tr></thead><tbody>' +
+    rows.slice().map((r) => {
+      const i = rows.indexOf(r);
+      return '<tr><td class="row-lbl">'+esc(r.rotulo||'')+'</td>' +
+      '<td class="num"><input class="cell" type="number" step="0.5" data-cfg="'+chave+'" data-i="'+i+'" data-f="pct" value="'+r.pct+'"></td>' +
+      NIVEIS.map(n=>'<td class="num"><input class="cell" type="number" step="10" data-cfg="'+chave+'" data-i="'+i+'" data-f="n'+n+'" value="'+num(r.n[n])+'"></td>').join('') +
+      '<td><button class="btn btn-danger-ghost btn-sm" data-del="'+chave+'" data-i="'+i+'" title="Remover faixa">×</button></td></tr>';
+    }).join('') + '</tbody></table>' +
+    '<div style="margin-top:12px"><button class="btn btn-ghost btn-sm" data-add="'+chave+'">+ Adicionar faixa de %</button></div>';
+  liberarFormatoBR($(sel));
+}
+function renderCfgProsp(){
+  const rows = state.config.prospeccao;
+  $('#cfgProspWrap').innerHTML = '<table class="tbl" style="max-width:560px"><thead><tr><th>Rentabilidade do cliente</th><th class="num">Até (R$)</th><th class="num">Bônus (R$)</th><th></th></tr></thead><tbody>' +
+    rows.map((r,i) =>
+      '<tr><td class="row-lbl">'+(r.ate==null?'Acima da faixa anterior':'Até')+'</td>' +
+      '<td class="num">'+(r.ate==null?'<span class="calc-col">sem limite</span>':'<input class="cell" type="number" step="0.01" data-cfg="prospeccao" data-i="'+i+'" data-f="ate" value="'+r.ate+'">')+'</td>' +
+      '<td class="num"><input class="cell" type="number" step="5" data-cfg="prospeccao" data-i="'+i+'" data-f="bonus" value="'+r.bonus+'"></td>' +
+      '<td>'+(r.ate==null?'':'<button class="btn btn-danger-ghost btn-sm" data-del="prospeccao" data-i="'+i+'">×</button>')+'</td></tr>'
+    ).join('') + '</tbody></table>' +
+    '<div style="margin-top:12px"><button class="btn btn-ghost btn-sm" data-add="prospeccao">+ Adicionar faixa</button></div>';
+  liberarFormatoBR($('#cfgProspWrap'));
+}
+function renderCfgColetiva(){
+  const ativas = state.vendedoras.filter(v=>v.ativa).length;
+  const colabs = (state.config.colaboradores||[]).filter(c=>c.ativo!==false);
+  const divisor = ativas + colabs.length;
+  $('#coletivaCfgHint').textContent = 'Bônus total da empresa por trimestre e faixa. Individual = total ÷ (vendedoras do mês + colaboradores) — hoje: '+(ativas||0)+' ativas + '+colabs.length+' colaborador'+(colabs.length===1?'':'es')+'.';
+  const c = state.config.coletiva;
+  $('#cfgColetivaWrap').innerHTML = '<table class="tbl" style="max-width:720px"><thead><tr><th>Trimestre</th><th class="num">85% — total</th><th class="num">100% — total</th><th class="num">120% — total</th><th class="num">Individual (100%)</th></tr></thead><tbody>' +
+    ['T1','T2','T3','T4'].map(t =>
+      '<tr><td class="row-lbl">'+t+'</td>' +
+      ['f85','f100','f120'].map(f=>'<td class="num"><input class="cell" type="number" step="0.01" data-cfg="coletiva" data-t="'+t+'" data-f="'+f+'" value="'+num(c[t][f])+'"></td>').join('') +
+      '<td class="num calc-col">'+(divisor?fmtBRL(num(c[t].f100)/divisor):'—')+'</td></tr>'
+    ).join('') + '</tbody></table>' +
+    '<div style="margin-top:18px;padding-top:14px;border-top:1px dashed var(--line)">' +
+      '<b style="color:var(--navy);font-size:13px;text-transform:uppercase;letter-spacing:.8px">Outros colaboradores no rateio</b>' +
+      '<p class="hint" style="margin:4px 0 10px">Recebem a mesma cota individual do bônus coletivo nos fechamentos de trimestre e entram na divisão junto com as vendedoras do mês.</p>' +
+      '<div class="colab-list">' + (colabs.length
+        ? colabs.map(cb=>'<span class="chip">'+esc(cb.nome)+'<button data-colabdel="'+cb.id+'" aria-label="Remover '+esc(cb.nome)+'">×</button></span>').join('')
+        : '<span class="hint">nenhum colaborador cadastrado</span>') + '</div>' +
+      '<div class="prosp-add" style="margin-top:10px"><input class="inp inp-cream" id="novoColab" placeholder="Nome do colaborador" style="max-width:260px"><button class="btn btn-navy btn-sm" id="btnAddColab">+ Adicionar colaborador</button></div>' +
+    '</div>';
+  liberarFormatoBR($('#cfgColetivaWrap'));
+}
+function addColaborador(){
+  const inp = $('#novoColab'); const nome = (inp && inp.value || '').trim();
+  if(!nome){ toast('Informe o nome do colaborador.','err'); return; }
+  state.config.colaboradores = state.config.colaboradores || [];
+  state.config.colaboradores.push({ id:uid(), nome, ativo:true });
+  persistAgora(); renderCfgColetiva(); renderTudoDependente();
+  toast(nome+' incluído no rateio da coletiva.','ok');
+  const ni = $('#novoColab'); if(ni) ni.focus();
+}
+function delColaborador(id){
+  const c = (state.config.colaboradores||[]).find(x=>x.id===id);
+  state.config.colaboradores = (state.config.colaboradores||[]).filter(x=>x.id!==id);
+  persistAgora(); renderCfgColetiva(); renderTudoDependente();
+  if(c) toast(c.nome+' removido do rateio.');
+}
+function renderCfgGoogle(){
+  const rows = state.config.google;
+  const ROM = ['I','II','III','IV','V','VI','VII'];
+  $('#cfgGoogleWrap').innerHTML = '<table class="tbl" style="max-width:620px"><thead><tr><th>Meta</th><th class="num">De (qtde)</th><th class="num">Até (qtde)</th><th class="num">Bônus (R$)</th><th></th></tr></thead><tbody>' +
+    rows.map((r,i) =>
+      '<tr><td class="row-lbl">Meta '+(ROM[i]||i+1)+'</td>' +
+      '<td class="num"><input class="cell num-int" type="number" step="1" data-cfg="google" data-i="'+i+'" data-f="min" value="'+r.min+'"></td>' +
+      '<td class="num">'+(r.max==null?'<span class="calc-col">sem limite</span>':'<input class="cell" type="number" step="1" data-cfg="google" data-i="'+i+'" data-f="max" value="'+r.max+'">')+'</td>' +
+      '<td class="num"><input class="cell" type="number" step="5" data-cfg="google" data-i="'+i+'" data-f="bonus" value="'+r.bonus+'"></td>' +
+      '<td>'+(r.max==null?'':'<button class="btn btn-danger-ghost btn-sm" data-del="google" data-i="'+i+'">×</button>')+'</td></tr>'
+    ).join('') + '</tbody></table>' +
+    '<div style="margin-top:12px"><button class="btn btn-ghost btn-sm" data-add="google">+ Adicionar meta</button></div>';
+  liberarFormatoBR($('#cfgGoogleWrap'));
+}
+
+function aplicarEdicaoConfig(inp){
+  const {cfg, i, f, t} = inp.dataset;
+  const val = numOrNull(inp.value);
+  if(cfg==='rent'){ state.config.rentabilidade[+i][f] = num(val); }
+  else if(cfg==='metaMensal' || cfg==='metaTrimestral'){
+    const row = state.config[cfg][+i];
+    if(f==='pct') row.pct = num(val); else row.n[f.slice(1)] = num(val);
+  }
+  else if(cfg==='prospeccao'){ state.config.prospeccao[+i][f] = f==='ate' ? val : num(val); }
+  else if(cfg==='coletiva'){ state.config.coletiva[t][f] = num(val); }
+  else if(cfg==='google'){ state.config.google[+i][f] = (f==='max') ? (val==null?null:Math.round(val)) : Math.round(num(val)); }
+  persist(); // grava com um pequeno atraso enquanto a pessoa ainda digita
+}
+function addLinhaConfig(cfg){
+  if(cfg==='rent'){ const last = state.config.rentabilidade.slice(-1)[0];
+    state.config.rentabilidade.push({de:num(last?last.ate+1:0), ate:num(last?last.ate+10000:10000), pct:num(last?last.pct:10)}); }
+  else if(cfg==='metaMensal'||cfg==='metaTrimestral'){ const last = state.config[cfg].slice(-1)[0];
+    state.config[cfg].push({pct:num(last?last.pct+4:100), rotulo:'', n:{4:num(last?last.n[4]:0),3:num(last?last.n[3]:0),2:num(last?last.n[2]:0),1:num(last?last.n[1]:0)}}); }
+  else if(cfg==='prospeccao'){ const semLim = state.config.prospeccao.pop();
+    const last = state.config.prospeccao.slice(-1)[0];
+    state.config.prospeccao.push({ate:num(last?last.ate+1000:1000), bonus:num(semLim.bonus)}, semLim); }
+  else if(cfg==='google'){ const semLim = state.config.google.pop();
+    const last = state.config.google.slice(-1)[0];
+    const min = last ? num(last.max)+1 : 1;
+    state.config.google.push({min, max:min+2, bonus:num(semLim.bonus)}, semLim);
+    semLim.min = min+3; }
+  persistAgora(); renderConfig();
+}
+function delLinhaConfig(cfg, i){
+  if(cfg==='rent') state.config.rentabilidade.splice(i,1);
+  else if(cfg==='metaMensal'||cfg==='metaTrimestral') state.config[cfg].splice(i,1);
+  else if(cfg==='prospeccao') state.config.prospeccao.splice(i,1);
+  else if(cfg==='google') state.config.google.splice(i,1);
+  persistAgora(); renderConfig();
+}
+
+/* =========================================================
+   RENDERIZAÇÃO · Lançamentos
+   ========================================================= */
+function montarEditorLancamento(){
+  const chave = $('#lanMes').value || hojeMes();
+  $('#lanMes').value = chave;
+  editor.mes = chave; editor.rows = {}; editor.coletivaPct = null;
+
+  const salvo = state.lancamentos[chave];
+  const ativos = state.vendedoras.filter(v=>v.ativa);
+  // mês salvo mostra exatamente quem foi salvo; mês novo parte das ativas — ajuste com Remover/Incluir
+  const ids = salvo ? Object.keys(salvo.vend) : ativos.map(v=>v.id);
+
+  for(const id of ids){
+    const cad = state.vendedoras.find(v=>v.id===id);
+    if(!cad && !(salvo && salvo.vend[id])) continue;
+    const d = salvo ? salvo.vend[id] : null;
+    editor.rows[id] = {
+      meta: d ? d.meta : null, rent: d ? d.rent : null,
+      aval: d ? d.aval : null, prosp: d ? (d.prosp||[]).slice() : [],
+      nivel: d && d.nivel ? d.nivel : (cad ? cad.nivel : 4),
+      salario: d && d.salario!=null ? d.salario : (cad ? cad.salario : 0),
+      nome: cad ? cad.nome : (d && d.nome) || 'Vendedora removida'
+    };
+  }
+  $('#lanStatus').innerHTML = salvo
+    ? '<span class="badge badge-green">Mês já salvo — editando '+labelMes(chave)+'</span>'
+    : '<span class="badge badge-off">Novo lançamento — '+labelMes(chave)+'</span>';
+  limparSujo();
+  desenharTabelaLancamento();
+}
+
+function desenharTabelaLancamento(){
+  const chave = editor.mes;
+  const fech = isFechamento(chave);
+  $('#coletivaWrap').style.display = fech ? 'flex' : 'none';
+  if(fech){
+    $('#coletivaLbl').textContent = 'Fechamento do '+trimestreDe(chave)+' ('+mesesDoTrimestre(chave).map(labelMes).join(' · ')+')';
+    const salvo = state.lancamentos[chave];
+    const pct = editor.coletivaPct!=null ? editor.coletivaPct : (salvo ? salvo.coletivaPct : null);
+    editor.coletivaPct = pct;
+    $('#lanColetiva').value = pct==null ? '' : pct;
+    atualizarHintColetiva();
+  }
+  const ids = Object.keys(editor.rows);
+  $('#lanEmpty').style.display = ids.length ? 'none' : 'block';
+  $('#lanTblWrap').style.display = ids.length ? 'block' : 'none';
+
+  $('#lanBody').innerHTML = ids.map(id => {
+    const r = editor.rows[id];
+    return '<tr data-id="'+id+'">' +
+      '<td><span style="display:inline-flex;align-items:center;gap:8px"><b style="color:var(--navy)">'+esc(r.nome)+'</b><button class="lan-rem" data-lanrem="'+id+'" title="Tirar '+esc(r.nome)+' deste mês" aria-label="Remover '+esc(r.nome)+' deste mês">−</button></span><br><span class="badge badge-nivel" style="margin-top:3px">Nível '+r.nivel+'</span></td>' +
+      '<td class="num"><input class="cell lan-inp" type="number" min="0" step="0.01" data-id="'+id+'" data-f="meta" value="'+(r.meta==null?'':r.meta)+'" placeholder="0,00"></td>' +
+      '<td class="num"><input class="cell lan-inp" type="number" min="0" step="0.01" data-id="'+id+'" data-f="rent" value="'+(r.rent==null?'':r.rent)+'" placeholder="0,00"></td>' +
+      '<td class="num money" data-cell="ating"></td>' +
+      '<td class="num"><input class="cell lan-inp num-int" type="number" min="0" step="1" data-id="'+id+'" data-f="aval" value="'+(r.aval==null?'':r.aval)+'" placeholder="0" style="min-width:60px"></td>' +
+      '<td><div class="prosp-chips" data-chips="'+id+'"></div>' +
+        '<div class="prosp-add" style="margin-top:6px"><input class="cell" type="number" min="0" step="0.01" placeholder="R$ do cliente" data-prospval="'+id+'"><button class="btn btn-navy btn-sm" data-prospadd="'+id+'">+ Adicionar</button></div></td>' +
+      '<td class="num lan-total-cell" data-cell="total"></td>' +
+    '</tr>';
+  }).join('');
+  ids.forEach(desenharChips);
+  const fora = state.vendedoras.filter(v=>v.ativa && !editor.rows[v.id]);
+  $('#lanForaWrap').innerHTML = fora.length
+    ? '<span class="hint" style="margin-right:6px">Fora deste mês:</span>' + fora.map(v=>'<button class="btn btn-ghost btn-sm" data-laninc="'+v.id+'" style="margin:3px 4px" title="Incluir neste mês">+ '+esc(v.nome)+'</button>').join('')
+    : '';
+  liberarFormatoBR($('#lanTblWrap')); liberarFormatoBR($('#coletivaWrap'));
+  atualizarPreviewLancamento();
+}
+
+async function removerDoMes(id){
+  const r = editor.rows[id]; if(!r) return;
+  const temDados = r.meta!=null || r.rent!=null || r.aval!=null || (r.prosp && r.prosp.length);
+  if(temDados && !(await confirmar('Tirar '+r.nome+' de '+labelMes(editor.mes)+'? Os valores digitados para ela neste lançamento serão descartados.'))) return;
+  delete editor.rows[id];
+  marcarSujo();
+  desenharTabelaLancamento();
+  toast(r.nome+' fora de '+labelMes(editor.mes)+'. Salve o mês para confirmar.');
+}
+function incluirNoMes(id){
+  const cad = state.vendedoras.find(v=>v.id===id);
+  if(!cad || editor.rows[id]) return;
+  editor.rows[id] = { meta:null, rent:null, aval:null, prosp:[], nivel:cad.nivel, salario:cad.salario, nome:cad.nome };
+  marcarSujo();
+  desenharTabelaLancamento();
+  toast(cad.nome+' incluída em '+labelMes(editor.mes)+'.');
+}
+
+function desenharChips(id){
+  const box = $('[data-chips="'+id+'"]'); if(!box) return;
+  const lista = editor.rows[id].prosp;
+  box.innerHTML = lista.length
+    ? lista.map((v,i)=>'<span class="chip">'+fmtBRL(v)+'<button data-prospdel="'+id+'" data-i="'+i+'" aria-label="Remover">×</button></span>').join('')
+    : '<span class="hint">nenhuma no mês</span>';
+}
+
+function atualizarHintColetiva(){
+  const chave = editor.mes, T = trimestreDe(chave);
+  const fx = faixaColetiva(editor.coletivaPct);
+  const nV = Object.keys(editor.rows).length;
+  const nC = (state.config.colaboradores||[]).filter(c=>c.ativo!==false).length;
+  const n = (nV + nC) || 1;
+  const quem = nV+' vendedoras'+(nC?' + '+nC+' colaborador'+(nC>1?'es':''):'');
+  let txt = 'Faixas: ≥85%, ≥100%, ≥120%. Individual = total ÷ '+n+' ('+quem+').';
+  if(fx && fx!=='zero'){ const tot = num(state.config.coletiva[T][fx]);
+    txt = 'Faixa '+fx.slice(1)+'% do '+T+': '+fmtBRL(tot)+' ÷ '+n+' ('+quem+') = '+fmtBRL(tot/n)+' por pessoa.'; }
+  else if(fx==='zero') txt = 'Abaixo de 85% — sem bônus coletivo neste trimestre.';
+  $('#coletivaHint').textContent = txt;
+}
+
+function atualizarPreviewLancamento(){
+  const calc = calcMes(editor.mes, true);
+  const linhas = $$('#lanBody tr');
+  for(const tr of linhas){
+    const id = tr.dataset.id;
+    const v = calc ? calc.porVend.find(x=>x.id===id) : null;
+    tr.querySelector('[data-cell="ating"]').innerHTML = v && v.ating!=null
+      ? '<span class="badge '+(v.ating>=100?'badge-green':(v.ating>=70?'badge-amber':'badge-red'))+'">'+fmtPct(v.ating)+'</span>' : '—';
+    tr.querySelector('[data-cell="total"]').textContent = v ? fmtBRL(v.totalVar) : '—';
+  }
+  const r = calc ? calc.tot : null;
+  $('#lanResumo').innerHTML = r
+    ? '<span>Rentabilidade: <b>'+fmtBRL(r.rent)+'</b></span><span>Variável: <b>'+fmtBRL(r.totalVar)+'</b></span><span>Folha total: <b>'+fmtBRL(r.totalGeral)+'</b></span>'
+    : '<span>Preencha os dados para ver os totais.</span>';
+  if(isFechamento(editor.mes)) atualizarHintColetiva();
+}
+
+function copiarMetasAnterior(){
+  const ant = state.lancamentos[mesAnterior(editor.mes)];
+  if(!ant){ toast('Não há mês anterior salvo.','err'); return; }
+  let n = 0;
+  for(const id of Object.keys(editor.rows)){
+    if(ant.vend[id] && ant.vend[id].meta!=null){ editor.rows[id].meta = ant.vend[id].meta; n++; }
+  }
+  desenharTabelaLancamento();
+  toast(n ? 'Metas copiadas de '+labelMes(mesAnterior(editor.mes))+'.' : 'Nenhuma meta encontrada no mês anterior.', n?'ok':'err');
+}
+
+function salvarMes(){
+  const ids = Object.keys(editor.rows);
+  if(!ids.length){ toast('Cadastre vendedoras antes de salvar.','err'); return; }
+  const mesAlvo = editor.mes;
+  try{
+    const vend = {};
+    for(const id of ids){
+      const r = editor.rows[id];
+      vend[id] = { meta:numOrNull(r.meta), rent:numOrNull(r.rent), aval:numOrNull(r.aval),
+        prosp:r.prosp.slice(), nivel:r.nivel, salario:num(r.salario), nome:r.nome };
+    }
+    state.lancamentos[mesAlvo] = { coletivaPct: isFechamento(mesAlvo) ? numOrNull(editor.coletivaPct) : null, vend };
+  } catch(e){
+    toast('Não foi possível preparar os dados de '+labelMes(mesAlvo)+' para salvar. Confira os campos e tente novamente.','err');
+    return;
+  }
+  persistAgora().then(()=>{
+    if(!(mesAlvo in state.lancamentos)) return; // segurança extra, não deveria ocorrer
+  }).catch(()=>{ toast('O lançamento ficou salvo nesta sessão, mas houve falha ao gravar — use Exportar backup em Configurações.','err'); });
+  limparSujo();
+  toast('Lançamento de '+labelMes(mesAlvo)+' salvo.','ok');
+  montarEditorLancamento();
+  try{
+    const eleg = elegiveisPromocao();
+    $('#promoNotice').innerHTML = eleg.length
+      ? eleg.map(v=>'<div class="promo-flag" style="margin-top:8px"><span><b>'+esc(v.nome)+'</b> completou '+v.streak+' meses seguidos com meta batida — promover para o nível '+(v.nivel-1)+'?</span><button class="btn btn-red btn-sm" data-promo="'+v.id+'">Promover</button></div>').join('')
+      : '';
+  } catch(e){ /* aviso de promoção é cosmético — nunca deve travar o salvamento */ }
+  renderTudoDependente(); renderVendedoras();
+}
+
+/* =========================================================
+   RENDERIZAÇÃO · Folha
+   ========================================================= */
+function preencherSelectMeses(sel, incluirVazio){
+  const chaves = chavesSalvas();
+  sel.innerHTML = chaves.length
+    ? chaves.slice().reverse().map(k=>'<option value="'+k+'">'+labelMes(k)+(isFechamento(k)?' · fecha '+trimestreDe(k):'')+'</option>').join('')
+    : '<option value="">— sem meses salvos —</option>';
+}
+function renderFolha(){
+  preencherSelectMeses($('#folhaMes'));
+  const chave = $('#folhaMes').value;
+  const wrap = $('#folhaWrap');
+  renderDiagnostico();
+  if(!chave){ wrap.innerHTML = '<div class="empty"><b>Nenhum mês salvo ainda</b>Salve um lançamento mensal para gerar a primeira folha.</div>'; return; }
+  desenharFolha(chave);
+}
+function renderDiagnostico(){
+  const el = $('#diagWrap'); if(!el) return;
+  const chaves = chavesSalvas();
+  el.innerHTML =
+    '<div><b style="color:var(--navy)">Versão carregada:</b> '+BUILD_TAG+'</div>' +
+    '<div><b style="color:var(--navy)">Salvamento automático:</b> '+(memoryOnly ? '⚠️ indisponível nesta sessão (dados só na memória — use Exportar backup!)' : 'ativo')+'</div>' +
+    '<div><b style="color:var(--navy)">Meses reconhecidos em memória agora ('+chaves.length+'):</b> '+(chaves.length ? chaves.map(labelMes).join(', ') : '— nenhum —')+'</div>' +
+    '<div><b style="color:var(--navy)">Mês aberto em Lançamentos:</b> '+(editor.mes ? labelMes(editor.mes)+(editorSujo?' (com alterações NÃO salvas)':' (salvo)') : '—')+'</div>' +
+    '<div><b style="color:var(--navy)">Vendedoras cadastradas:</b> '+state.vendedoras.length+'</div>';
+}
+function desenharFolha(chave){
+  const calc = calcMes(chave, false);
+  const wrap = $('#folhaWrap');
+  if(!calc){ wrap.innerHTML = '<div class="empty"><b>Sem dados neste mês</b></div>'; return; }
+  const linha = (nome, val, como, forte) =>
+    '<div class="det-line'+(forte?' total-line':'')+'"><span class="dl-name">'+nome+'</span><span class="dl-how">'+(como?esc(como):'')+'</span><span class="dl-val money">'+fmtBRL(val)+'</span></div>';
+
+  const temColab = calc.fech && calc.nColab > 0;
+  wrap.innerHTML = '<p class="hint" style="margin-bottom:14px">Folha de <b>'+labelMesLongo(chave)+'</b> · '+calc.nPagas+' vendedoras'+(temColab?' + '+calc.nColab+' colaborador'+(calc.nColab>1?'es':'')+' no rateio da coletiva':'')+(calc.fech?' · fechamento do '+trimestreDe(chave)+(calc.coletivaPct!=null?' com coletivo em '+fmtPct(calc.coletivaPct):' — % coletivo não informado'):'')+'. Clique numa vendedora para abrir o detalhamento.</p>' +
+  calc.porVend.map(v =>
+    '<div class="card folha-card"><div class="folha-head" data-toggle>' +
+      '<h4>'+esc(v.nome)+' <span class="badge badge-nivel">Nível '+v.nivel+'</span></h4>' +
+      '<div class="fh-right"><span class="hint" style="color:#C7D1E8">'+(v.ating!=null?('atingimento '+fmtPct(v.ating)):'sem meta')+'</span><span class="total">'+fmtBRL(v.totalPagar)+'</span></div>' +
+    '</div><div class="folha-det">' +
+      linha('Salário fixo', v.salario, '') +
+      linha('Comissão de rentabilidade', v.comissao, v.comInfo) +
+      linha('Bônus meta mensal', v.bMensal, v.bMensalInfo) +
+      linha('Prospecção direta', v.bProsp, v.prospInfo) +
+      linha('Avaliações Google', v.bGoogle, v.googleInfo) +
+      (calc.fech ? linha('Bônus trimestral individual', v.bTri, v.bTriInfo) : '') +
+      (calc.fech ? linha('Bônus coletivo do trimestre', v.bCol, v.bColInfo) : '') +
+      linha('Total a pagar', v.totalPagar, 'fixo '+fmtBRL(v.salario)+' + variável '+fmtBRL(v.totalVar), true) +
+    '</div></div>'
+  ).join('') +
+  (temColab ?
+    '<div class="card folha-card open"><div class="folha-head" data-toggle>' +
+      '<h4>Outros colaboradores <span class="badge badge-nivel">rateio da coletiva</span></h4>' +
+      '<div class="fh-right"><span class="hint" style="color:#C7D1E8">'+calc.nColab+' pessoa'+(calc.nColab>1?'s':'')+'</span><span class="total">'+fmtBRL(calc.tot.coletivaColab)+'</span></div>' +
+    '</div><div class="folha-det">' +
+      calc.colaboradores.map(cb => linha(esc(cb.nome), calc.colabShare, calc.colabShare>0 ? 'cota do bônus coletivo ÷ '+calc.nRateio+' pessoas' : (calc.coletivaPct==null?'% coletivo do trimestre não informado':'coletiva abaixo de 85% — sem bônus'))).join('') +
+    '</div></div>'
+  : '') +
+  '<div class="folha-grand"><div><div class="g-lbl">Total geral · '+labelMes(chave)+(temColab?' (vendedoras + colaboradores)':'')+'</div><div class="g-val">'+fmtBRL(calc.tot.totalGeral)+'</div></div>' +
+  '<div style="text-align:right"><div class="g-lbl">Fixo '+fmtBRL(calc.tot.salario)+' · Variável '+fmtBRL(calc.tot.totalVar)+(temColab?' · Coletiva colaboradores '+fmtBRL(calc.tot.coletivaColab):'')+'</div><div class="g-lbl" style="margin-top:4px">Rentabilidade do mês '+fmtBRL(calc.tot.rent)+'</div></div></div>';
+}
+
+/* =========================================================
+   DASHBOARD · KPIs, gráficos, drill-down e insights
+   ========================================================= */
+function corVar(nome){ return getComputedStyle(document.documentElement).getPropertyValue(nome).trim(); }
+const PAL = () => ({ red:corVar('--red'), navy:corVar('--navy'), green:corVar('--green'), amber:corVar('--amber'),
+  navy2:'#5B76A8', navy3:'#A9B9D6', gold:'#C9A24B', muted:'#9AA3B8', cream:corVar('--cream') });
+
+function makeChart(id, cfg){
+  const cv = $('#'+id); if(!cv || typeof Chart==='undefined') return;
+  if(CH[id]) CH[id].destroy();
+  CH[id] = new Chart(cv.getContext('2d'), cfg);
+}
+const moedaTick = v => 'R$ ' + (Math.abs(v)>=1000 ? (v/1000).toLocaleString('pt-BR',{maximumFractionDigits:1})+' mil' : v.toLocaleString('pt-BR'));
+
+function renderDashboard(){
+  const chaves = chavesSalvas();
+  $('#dashEmpty').style.display = chaves.length ? 'none' : 'block';
+  $('#dashContent').style.display = chaves.length ? 'block' : 'none';
+  if(!chaves.length) return;
+
+  const sel = $('#dashMes'); const prev = sel.value;
+  preencherSelectMeses(sel);
+  sel.value = (prev && chaves.includes(prev)) ? prev : chaves[chaves.length-1];
+  const chave = sel.value;
+
+  const serie = chaves.map(k => calcMes(k,false)).filter(Boolean);
+  const calc = serie.find(c=>c.chave===chave);
+  const idxSel = serie.findIndex(c=>c.chave===chave);
+  const ant = idxSel>0 ? serie[idxSel-1] : null;
+  if(!calc) return;
+
+  // ---- KPIs
+  const custoPct = calc.tot.rent>0 ? calc.tot.totalVar/calc.tot.rent*100 : null;
+  const kpi = (top,val,sub,navy) => '<div class="kpi'+(navy?' kpi-navy':'')+'"><div class="k-top">'+top+'</div><div class="k-val">'+val+'</div><div class="k-sub">'+(sub||'&nbsp;')+'</div></div>';
+  const delta = (a,b,inv) => { if(a==null||b==null||b===0) return '';
+    const d=(a-b)/Math.abs(b)*100; const up=d>=0;
+    return '<span style="color:'+((up&&!inv)||(!up&&inv)?'var(--green)':'var(--red)')+'">'+(up?'▲':'▼')+' '+fmtNum(Math.abs(d),1)+'% vs mês ant.</span>'; };
+  $('#kpiGrid').innerHTML =
+    kpi('Folha total', fmtBRL(calc.tot.totalGeral), delta(calc.tot.totalGeral, ant&&ant.tot.totalGeral), true) +
+    kpi('Rentabilidade', fmtBRL(calc.tot.rent), delta(calc.tot.rent, ant&&ant.tot.rent)) +
+    kpi('Variável ÷ rentabilidade', fmtPct(custoPct), 'comissões + bônus sobre o gerado') +
+    kpi('Atingimento médio', fmtPct(calc.tot.atingMedio), fmtPct(calc.tot.pctBatendo)+' da equipe ≥100%') +
+    kpi('Avaliações Google', fmtNum(calc.tot.aval,0), delta(calc.tot.aval, ant&&ant.tot.aval)) +
+    kpi('Prospecção direta', fmtBRL(calc.tot.prospRent), calc.tot.prospQtd+' cliente'+(calc.tot.prospQtd===1?'':'s')+' no mês');
+
+  // ---- séries e gráficos
+  const labels = serie.map(c=>labelMes(c.chave));
+  const P = PAL();
+  if(typeof Chart!=='undefined'){
+    Chart.defaults.font.family = getComputedStyle(document.body).fontFamily;
+    Chart.defaults.color = '#7A84A0';
+  }
+  const gX = () => ({ grid:{display:false}, border:{color:'#E7E9EF'}, ticks:{font:{size:11}} });
+  const gY = () => ({ grid:{color:'#EEF1F5'}, border:{display:false}, ticks:{font:{size:11}} });
+  const base = { responsive:true, maintainAspectRatio:false,
+    plugins:{ legend:{labels:{usePointStyle:true, pointStyle:'circle', boxWidth:6, boxHeight:6, font:{size:11}, color:'#5B6478', padding:14}},
+      tooltip:{backgroundColor:'#14264C', padding:10, cornerRadius:8, titleFont:{size:12}, bodyFont:{size:12}, displayColors:false} } };
+
+  makeChart('cEvol', { type:'line', data:{ labels, datasets:[
+      { label:'Rentabilidade', data:serie.map(c=>c.tot.rent), borderColor:P.navy, backgroundColor:'rgba(20,38,76,.07)', fill:true, borderWidth:2.5, tension:.35, pointRadius:0, pointHoverRadius:4, pointBackgroundColor:P.navy },
+      { label:'Folha total', data:serie.map(c=>c.tot.totalGeral), borderColor:P.red, backgroundColor:'rgba(193,39,45,.05)', fill:true, borderWidth:2.5, tension:.35, pointRadius:0, pointHoverRadius:4, pointBackgroundColor:P.red }
+    ]}, options:{ ...base, interaction:{mode:'index',intersect:false}, scales:{ x:gX(), y:{ ...gY(), ticks:{ font:{size:11}, callback:moedaTick } } } } });
+
+  const ativos = state.vendedoras.filter(v=>v.ativa);
+  makeChart('cNiveis', { type:'doughnut', data:{ labels:NIVEIS.map(n=>'Nível '+n),
+      datasets:[{ data:NIVEIS.map(n=>ativos.filter(v=>v.nivel===n).length), backgroundColor:[P.navy3,P.navy2,P.navy,P.red], borderWidth:0, spacing:2, hoverOffset:5 }] },
+    options:{ ...base, cutout:'68%', plugins:{ ...base.plugins, legend:{position:'right', labels:base.plugins.legend.labels} } } });
+
+  makeChart('cComp', { type:'bar', data:{ labels, datasets:[
+      { label:'Fixo', data:serie.map(c=>c.tot.salario), backgroundColor:P.navy, stack:'s', borderRadius:{topLeft:0,topRight:0}, maxBarThickness:30 },
+      { label:'Comissão', data:serie.map(c=>c.tot.comissao), backgroundColor:P.navy2, stack:'s', maxBarThickness:30 },
+      { label:'Bônus', data:serie.map(c=>c.tot.bMensal+c.tot.bProsp+c.tot.bGoogle+c.tot.bTri+c.tot.bCol+c.tot.coletivaColab), backgroundColor:P.red, stack:'s', borderRadius:{topLeft:5,topRight:5}, maxBarThickness:30 }
+    ]}, options:{ ...base, scales:{ x:{...gX(), stacked:true}, y:{...gY(), stacked:true, ticks:{font:{size:11}, callback:moedaTick}} } } });
+
+  const rk = calc.porVend.slice().sort((a,b)=>b.rent-a.rent);
+  makeChart('cRank', { type:'bar', data:{ labels:rk.map(v=>v.nome),
+      datasets:[{ label:'Rentabilidade '+labelMes(chave), data:rk.map(v=>v.rent), backgroundColor:rk.map((_,i)=>i===0?P.red:P.navy2), borderRadius:5, maxBarThickness:20 }] },
+    options:{ ...base, indexAxis:'y', plugins:{...base.plugins, legend:{display:false}}, scales:{ x:{ ...gY(), ticks:{ font:{size:11}, callback:moedaTick } }, y:{ grid:{display:false}, border:{display:false}, ticks:{font:{size:11.5}, color:'#3A4360'} } } } });
+
+  makeChart('cGoogle', { type:'bar', data:{ labels, datasets:[{ label:'Avaliações', data:serie.map(c=>c.tot.aval), backgroundColor:P.green, borderRadius:5, maxBarThickness:30 }] },
+    options:{ ...base, plugins:{...base.plugins, legend:{display:false}}, scales:{ x:gX(), y:{...gY(), ticks:{font:{size:11}, precision:0}} }, onClick:(e,els)=>{ if(els.length) abrirDrill('google', serie[els[0].index].chave); } } });
+
+  makeChart('cProsp', { type:'bar', data:{ labels, datasets:[{ label:'R$ prospectado', data:serie.map(c=>c.tot.prospRent), backgroundColor:P.gold, borderRadius:5, maxBarThickness:30 }] },
+    options:{ ...base, plugins:{...base.plugins, legend:{display:false}}, scales:{ x:gX(), y:{ ...gY(), ticks:{ font:{size:11}, callback:moedaTick } } }, onClick:(e,els)=>{ if(els.length) abrirDrill('prosp', serie[els[0].index].chave); } } });
+
+  makeChart('cMetaPct', { type:'line', data:{ labels, datasets:[{ label:'% da equipe ≥100%', data:serie.map(c=>c.tot.pctBatendo), borderColor:P.green, backgroundColor:'rgba(23,114,69,.07)', fill:true, borderWidth:2.5, tension:.35, pointRadius:0, pointHoverRadius:4, pointBackgroundColor:P.green }] },
+    options:{ ...base, interaction:{mode:'index',intersect:false}, plugins:{...base.plugins, legend:{display:false}}, scales:{ x:gX(), y:{ ...gY(), min:0, max:100, ticks:{ font:{size:11}, callback:v=>v+'%' } } } } });
+
+  $('#insightsCards').innerHTML = gerarInsights(calc, ant);
+  $('#drillArea').style.display='none';
+}
+
+function abrirDrill(tipo, chave){
+  const calc = calcMes(chave,false); if(!calc) return;
+  const area = $('#drillArea'); area.style.display='block';
+  if(tipo==='google'){
+    $('#drillTitle').textContent = 'Avaliações Google · '+labelMes(chave)+' · por vendedora';
+    const rows = calc.porVend.slice().sort((a,b)=>b.aval-a.aval);
+    $('#drillBody').innerHTML = '<table class="tbl mini-tbl"><thead><tr><th>Vendedora</th><th class="num">Avaliações</th><th class="num">Bônus</th></tr></thead><tbody>' +
+      rows.map(v=>'<tr><td>'+esc(v.nome)+'</td><td class="num">'+v.aval+'</td><td class="num money">'+fmtBRL(v.bGoogle)+'</td></tr>').join('') +
+      '</tbody></table>';
+  } else {
+    $('#drillTitle').textContent = 'Prospecção direta · '+labelMes(chave)+' · por vendedora';
+    const rows = calc.porVend.slice().sort((a,b)=>b.prospRent-a.prospRent);
+    $('#drillBody').innerHTML = '<table class="tbl mini-tbl"><thead><tr><th>Vendedora</th><th class="num">Clientes</th><th class="num">R$ prospectado</th><th class="num">Bônus</th></tr></thead><tbody>' +
+      rows.map(v=>'<tr><td>'+esc(v.nome)+'</td><td class="num">'+v.prospQtd+'</td><td class="num money">'+fmtBRL(v.prospRent)+'</td><td class="num money">'+fmtBRL(v.bProsp)+'</td></tr>').join('') +
+      '</tbody></table>';
+  }
+  area.scrollIntoView({behavior:'smooth', block:'nearest'});
+}
+
+function gerarInsights(calc, ant){
+  const cards = [];
+  const add = (tipo, titulo, texto) => cards.push('<div class="insight '+tipo+'"><span class="dot"></span><div><b>'+titulo+'</b><span>'+texto+'</span></div></div>');
+  const vd = (a,b) => b ? (a-b)/Math.abs(b)*100 : null;
+
+  if(ant){
+    const dR = vd(calc.tot.rent, ant.tot.rent);
+    if(dR!=null && Math.abs(dR)>=1) add(dR>=0?'pos':'neg','Rentabilidade '+(dR>=0?'subiu':'caiu')+' '+fmtNum(Math.abs(dR),1)+'%', fmtBRL(ant.tot.rent)+' → '+fmtBRL(calc.tot.rent)+' vs '+labelMes(ant.chave)+'.');
+    const dF = vd(calc.tot.totalGeral, ant.tot.totalGeral);
+    if(dF!=null && Math.abs(dF)>=1) add('info','Folha '+(dF>=0?'aumentou':'reduziu')+' '+fmtNum(Math.abs(dF),1)+'%', 'Total de '+fmtBRL(calc.tot.totalGeral)+' no mês.');
+  }
+  const custo = calc.tot.rent>0 ? calc.tot.totalVar/calc.tot.rent*100 : null;
+  if(custo!=null) add(custo<=45?'pos':'warn','Variável em '+fmtPct(custo)+' da rentabilidade', 'Comissões e bônus somam '+fmtBRL(calc.tot.totalVar)+' sobre '+fmtBRL(calc.tot.rent)+' gerados.');
+
+  const comMeta = calc.porVend.filter(v=>v.ating!=null);
+  if(comMeta.length){
+    const top = comMeta.slice().sort((a,b)=>b.ating-a.ating)[0];
+    add('pos','Destaque: '+esc(top.nome), fmtPct(top.ating)+' da meta e '+fmtBRL(top.rent)+' de rentabilidade.');
+    const abaixo = comMeta.filter(v=>v.ating<70);
+    if(abaixo.length) add('neg', abaixo.length+' abaixo de 70%', abaixo.map(v=>esc(v.nome)).join(', ')+' ficaram sem bônus de meta — vale um plano de ação.');
+    const quase = comMeta.filter(v=>v.ating>=90 && v.ating<100);
+    if(quase.length) add('warn','Quase lá: '+quase.map(v=>esc(v.nome)).join(', '), 'Entre 90% e 99% — um empurrão vira bônus de Meta Base no próximo mês.');
+  }
+  const eleg = elegiveisPromocao();
+  if(eleg.length) add('pos','Promoção pendente', eleg.map(v=>esc(v.nome)+' (nível '+v.nivel+' → '+(v.nivel-1)+')').join(', ')+' — aplique na tela Vendedoras.');
+  const perto = state.vendedoras.filter(v=>v.ativa && v.nivel>1 && streakDe(v.id).streak === num(state.config.regras.mesesPromocao)-1);
+  if(perto.length) add('info','A 1 mês da promoção', perto.map(v=>esc(v.nome)).join(', ')+' — mais um mês ≥100% muda de nível.');
+
+  if(ant){
+    const dG = calc.tot.aval - ant.tot.aval;
+    if(dG!==0) add(dG>0?'pos':'warn','Avaliações Google: '+(dG>0?'+':'')+dG+' vs mês anterior', calc.tot.aval+' avaliações em '+labelMes(calc.chave)+'.');
+  }
+  if(calc.fech){
+    if(calc.coletivaPct==null) add('warn','Fechamento sem % coletivo', 'Informe o atingimento coletivo do '+trimestreDe(calc.chave)+' no lançamento para pagar o bônus.');
+    else { const fx = faixaColetiva(calc.coletivaPct);
+      if(fx==='zero') add('neg','Coletiva não atingida', fmtPct(calc.coletivaPct)+' no '+trimestreDe(calc.chave)+' — abaixo de 85%, sem bônus coletivo.');
+      else add('pos','Coletiva do '+trimestreDe(calc.chave)+' na faixa '+fx.slice(1)+'%', fmtBRL(calc.porVend[0]?calc.porVend[0].bCol:0)+' por vendedora ('+calc.nPagas+' no rateio).'); }
+  }
+  return cards.length ? cards.join('') : '<div class="insight info"><span class="dot"></span><div><b>Poucos dados</b><span>Salve mais meses para gerar comparativos e tendências.</span></div></div>';
+}
+
+/* ---------- Análise com IA ---------- */
+async function analisarComIA(){
+  const chave = $('#dashMes').value; if(!chave){ toast('Salve um mês primeiro.','err'); return; }
+  const chaveAPI = (localStorage.getItem('marmaris_api_key')||'').trim();
+  if(!chaveAPI){
+    toast('Configure uma chave de API da Anthropic em Configurações > Análise com IA.','err');
+    return;
+  }
+  const serie = chavesSalvas().slice(-6).map(k=>calcMes(k,false)).filter(Boolean);
+  const atual = serie.find(c=>c.chave===chave) || serie[serie.length-1];
+  const resumo = {
+    mesAnalisado: labelMes(atual.chave),
+    regras:{ arredondamentoFaixa: state.config.regras.arredondamento },
+    historico: serie.map(c=>({ mes:labelMes(c.chave), rentabilidade:Math.round(c.tot.rent), folhaTotal:Math.round(c.tot.totalGeral),
+      variavel:Math.round(c.tot.totalVar), atingimentoMedio:c.tot.atingMedio!=null?Math.round(c.tot.atingMedio):null,
+      avaliacoesGoogle:c.tot.aval, prospeccaoRS:Math.round(c.tot.prospRent) })),
+    vendedorasMesAnalisado: atual.porVend.map(v=>({ nome:v.nome, nivel:v.nivel,
+      atingimentoPct:v.ating!=null?Math.round(v.ating):null, rentabilidade:Math.round(v.rent),
+      avaliacoesGoogle:v.aval, prospeccaoRS:Math.round(v.prospRent), totalPago:Math.round(v.totalPagar) }))
+  };
+  const box = $('#iaBox'), st = $('#iaStatus'), out = $('#iaOut');
+  box.style.display='block'; out.innerHTML=''; st.textContent='Analisando os indicadores…';
+  $('#btnIA').disabled = true;
+  try{
+    const resp = await fetch('https://api.anthropic.com/v1/messages', {
+      method:'POST', headers:{
+        'Content-Type':'application/json',
+        'x-api-key': chaveAPI,
+        'anthropic-version': '2023-06-01',
+        'anthropic-dangerous-direct-browser-access': 'true'
+      },
+      body: JSON.stringify({ model:'claude-sonnet-4-6', max_tokens:1000,
+        messages:[{ role:'user', content:
+          'Você é analista de performance comercial de uma agência de viagens brasileira. Analise os dados de comissionamento abaixo (JSON) e responda em português do Brasil, de forma direta e prática, com 4 a 6 insights curtos. Use títulos em **negrito** seguidos de 1-2 frases. Cubra: tendência de rentabilidade vs custo da folha, destaques e pontos de atenção individuais, avaliações Google, prospecção e uma recomendação de ação para o próximo mês. Não repita os números crus sem interpretação e não use tabelas.\n\n' + JSON.stringify(resumo) }] })
+    });
+    const data = await resp.json();
+    const texto = (data.content||[]).filter(b=>b.type==='text').map(b=>b.text).join('\n').trim();
+    if(!texto) throw new Error('resposta vazia');
+    st.textContent = 'Análise gerada por IA a partir dos últimos '+serie.length+' meses:';
+    out.innerHTML = esc(texto).replace(/\*\*(.+?)\*\*/g,'<b>$1</b>');
+  } catch(e){
+    st.textContent = 'Não foi possível gerar a análise agora (verifique a chave de API em Configurações e sua conexão).';
+  } finally { $('#btnIA').disabled = false; }
+}
+
+function initCfgApiKey(){
+  const inp = $('#cfgApiKey'); if(!inp) return;
+  try{ inp.value = localStorage.getItem('marmaris_api_key') || ''; }catch(e){}
+  inp.addEventListener('change', ()=>{
+    try{ localStorage.setItem('marmaris_api_key', inp.value.trim()); toast('Chave de API salva neste navegador.','ok'); }catch(e){}
+  });
+  inp.addEventListener('blur', ()=>{
+    try{ localStorage.setItem('marmaris_api_key', inp.value.trim()); }catch(e){}
+  });
+}
+
+/* =========================================================
+   Backup, restauração e utilitários gerais
+   ========================================================= */
+function renderTudoDependente(){
+  // mantém os seletores de mês sempre atualizados, mesmo fora da aba ativa
+  const fSel = $('#folhaMes'); const fPrev = fSel.value;
+  preencherSelectMeses(fSel);
+  if(fPrev && [...fSel.options].some(o=>o.value===fPrev)) fSel.value = fPrev;
+  renderDiagnostico();
+  const ativa = document.querySelector('.view.active');
+  if(ativa && ativa.id==='view-dashboard') renderDashboard();
+  if(ativa && ativa.id==='view-folha') renderFolha();
+  atualizarPreviewLancamento();
+}
+function abrirBackup(modo){
+  const ta = $('#backupTa');
+  if(modo==='exportar'){
+    $('#mBackupTitle').textContent='Exportar backup';
+    $('#backupHint').textContent='Copie este texto e guarde num local seguro (ou envie para o outro usuário administrativo importar).';
+    ta.value = JSON.stringify({v:1, ...state}, null, 2); ta.readOnly = true;
+    $('#btnBackupCopiar').style.display='inline-flex'; $('#btnBackupAplicar').style.display='none';
+  } else {
+    $('#mBackupTitle').textContent='Importar backup';
+    $('#backupHint').textContent='Cole aqui o conteúdo de um backup exportado anteriormente. Atenção: substitui todos os dados atuais.';
+    ta.value=''; ta.readOnly = false; ta.placeholder='{ "v": 1, "config": ... }';
+    $('#btnBackupCopiar').style.display='none'; $('#btnBackupAplicar').style.display='inline-flex';
+  }
+  $('#mBackup').classList.add('open');
+}
+async function copiarBackup(){
+  const ta = $('#backupTa');
+  try{ await navigator.clipboard.writeText(ta.value); toast('Backup copiado.','ok'); }
+  catch(e){ ta.focus(); ta.select(); toast('Selecione o texto e copie com Ctrl+C.'); }
+}
+function aplicarBackup(){
+  try{
+    const d = JSON.parse($('#backupTa').value);
+    if(!d || typeof d!=='object' || !d.config || !d.vendedoras || !d.lancamentos) throw new Error('estrutura inválida');
+    state.config = mesclarConfig(d.config);
+    state.vendedoras = d.vendedoras;
+    state.lancamentos = d.lancamentos;
+    persistAgora(); $('#mBackup').classList.remove('open');
+    renderVendedoras(); renderConfig(); montarEditorLancamento(); renderFolha(); renderDashboard();
+    toast('Backup aplicado.','ok');
+  } catch(e){ toast('Backup inválido — confira o texto colado.','err'); }
+}
+async function restaurarPadroes(){
+  if(!(await confirmar('Restaurar as 6 tabelas e regras para os valores padrão? Vendedoras, colaboradores do rateio e lançamentos não são alterados.'))) return;
+  const colabs = state.config.colaboradores || [];
+  state.config = structuredClone(DEFAULT_CONFIG);
+  state.config.colaboradores = colabs;
+  persistAgora(); renderConfig(); renderTudoDependente(); renderVendedoras();
+  toast('Tabelas padrão restauradas.','ok');
+}
+
+/* =========================================================
+   Eventos
+   ========================================================= */
+function wire(){
+  $$('.nav-btn').forEach(b => b.addEventListener('click', () => {
+    const viewAtual = document.querySelector('.view.active').id;
+    const saindoDoConfig = viewAtual==='view-config' && b.dataset.view!=='config';
+    if(saindoDoConfig) persistAgora(); // garante que nenhuma edição de configuração fique só no debounce
+    const saindoDosLancamentos = viewAtual==='view-lancamentos' && b.dataset.view!=='lancamentos';
+    if(saindoDosLancamentos && editorSujo){
+      toast('Atenção: '+labelMes(editor.mes)+' tem alterações que ainda não foram salvas — clique em "Salvar mês" para não perdê-las.','err');
+    }
+    $$('.nav-btn').forEach(x=>x.classList.toggle('active', x===b));
+    $$('.view').forEach(v=>v.classList.toggle('active', v.id==='view-'+b.dataset.view));
+    const v = b.dataset.view;
+    if(v==='dashboard') renderDashboard();
+    else if(v==='folha') renderFolha();
+    else if(v==='vendedoras') renderVendedoras();
+    else if(v==='config') renderConfig();
+    else if(v==='lancamentos') atualizarPreviewLancamento();
+  }));
+
+  // botão de salvar configurações + gravação imediata ao sair de cada campo (blur)
+  $('#btnSalvarConfig').addEventListener('click', salvarConfigManual);
+  $('#view-config').addEventListener('blur', e => {
+    if(e.target.matches('input,select')) persistAgora();
+  }, true);
+
+  // lançamentos
+  $('#lanMes').addEventListener('change', montarEditorLancamento);
+  $('#btnCopiarMetas').addEventListener('click', copiarMetasAnterior);
+  $('#btnSalvarMes').addEventListener('click', salvarMes);
+  $('#lanColetiva').addEventListener('input', e => { editor.coletivaPct = numOrNull(e.target.value); marcarSujo(); atualizarPreviewLancamento(); });
+  $('#lanBody').addEventListener('input', e => {
+    const t = e.target;
+    if(t.classList.contains('lan-inp')) { editor.rows[t.dataset.id][t.dataset.f] = numOrNull(t.value); marcarSujo(); atualizarPreviewLancamento(); }
+  });
+  $('#lanBody').addEventListener('click', e => {
+    const rem = e.target.closest('[data-lanrem]');
+    if(rem){ removerDoMes(rem.dataset.lanrem); return; }
+    const add = e.target.closest('[data-prospadd]');
+    if(add){ const id = add.dataset.prospadd; const inp = $('[data-prospval="'+id+'"]');
+      const v = num(inp.value); if(v>0){ editor.rows[id].prosp.push(v); inp.value=''; marcarSujo(); desenharChips(id); atualizarPreviewLancamento(); } inp.focus(); return; }
+    const del = e.target.closest('[data-prospdel]');
+    if(del){ const id = del.dataset.prospdel; editor.rows[id].prosp.splice(+del.dataset.i,1); marcarSujo(); desenharChips(id); atualizarPreviewLancamento(); }
+  });
+  $('#lanBody').addEventListener('keydown', e => {
+    const t = e.target.closest('[data-prospval]');
+    if(t && e.key==='Enter'){ e.preventDefault(); const id=t.dataset.prospval;
+      const v=num(t.value); if(v>0){ editor.rows[id].prosp.push(v); t.value=''; marcarSujo(); desenharChips(id); atualizarPreviewLancamento(); } }
+  });
+
+  // folha
+  $('#folhaMes').addEventListener('change', e => { if(e.target.value) desenharFolha(e.target.value); });
+  $('#btnPrint').addEventListener('click', () => window.print());
+  $('#btnAtualizarFolha').addEventListener('click', () => { renderFolha(); toast('Lista de meses atualizada.','ok'); });
+
+  // dashboard
+  $('#dashMes').addEventListener('change', renderDashboard);
+  $('#btnFecharDrill').addEventListener('click', () => $('#drillArea').style.display='none');
+  $('#btnIA').addEventListener('click', analisarComIA);
+
+  // vendedoras
+  $('#btnNovaVend').addEventListener('click', () => abrirModalVend(null));
+  $('#btnSalvarVend').addEventListener('click', salvarVend);
+  $('#btnExcluirVend').addEventListener('click', excluirVend);
+
+  // configurações
+  $('#view-config').addEventListener('input', e => { if(e.target.dataset.cfg) aplicarEdicaoConfig(e.target); });
+  $('#view-config').addEventListener('change', e => {
+    if(e.target.name==='rArred'){ state.config.regras.arredondamento = e.target.value; persist(); renderRegras(); renderTudoDependente(); toast('Regra de faixa atualizada.','ok'); return; }
+    if(e.target.id==='cfgPromoMeses'){ state.config.regras.mesesPromocao = Math.max(1, Math.round(num(e.target.value))||3); persist(); $('#regraPromoTxt').textContent = state.config.regras.mesesPromocao; renderVendedoras(); return; }
+    if(e.target.dataset.cfg==='rent') renderCfgRent();
+    if(e.target.dataset.cfg==='coletiva') renderCfgColetiva();
+    if(e.target.dataset.cfg) renderTudoDependente();
+  });
+  $('#btnRestaurar').addEventListener('click', restaurarPadroes);
+  // modal de confirmação
+  $('#btnConfYes').addEventListener('click', () => resolverConfirm(true));
+  $('#btnConfNo').addEventListener('click', () => resolverConfirm(false));
+  $('#mConfirm').addEventListener('click', e => { if(e.target.id==='mConfirm') resolverConfirm(false); });
+  // garante a gravação pendente ao sair/ocultar a página
+  document.addEventListener('visibilitychange', () => { if(document.visibilityState==='hidden' && saveTimer) persistAgora(); });
+  window.addEventListener('pagehide', () => { if(saveTimer) persistAgora(); });
+  $('#view-config').addEventListener('keydown', e => {
+    if(e.target && e.target.id==='novoColab' && e.key==='Enter'){ e.preventDefault(); addColaborador(); }
+  });
+  $('#btnExportar').addEventListener('click', () => abrirBackup('exportar'));
+  $('#btnImportar').addEventListener('click', () => abrirBackup('importar'));
+  $('#btnBackupCopiar').addEventListener('click', copiarBackup);
+  $('#btnBackupAplicar').addEventListener('click', aplicarBackup);
+
+  // delegação global (modais, promoção, edição, expandir folha, add/del de linhas)
+  document.addEventListener('click', e => {
+    const c = e.target.closest('[data-close]'); if(c){ $('#'+c.dataset.close).classList.remove('open'); return; }
+    if(e.target.classList.contains('modal-bg')){ e.target.classList.remove('open'); return; }
+    const ac = e.target.closest('#btnAddColab'); if(ac){ addColaborador(); return; }
+    const dc = e.target.closest('[data-colabdel]'); if(dc){ delColaborador(dc.dataset.colabdel); return; }
+    const li = e.target.closest('[data-laninc]'); if(li){ incluirNoMes(li.dataset.laninc); return; }
+    const p = e.target.closest('[data-promo]'); if(p){ promover(p.dataset.promo); return; }
+    const ed = e.target.closest('[data-edit]'); if(ed){ abrirModalVend(ed.dataset.edit); return; }
+    const tg = e.target.closest('[data-toggle]'); if(tg){ tg.closest('.folha-card').classList.toggle('open'); return; }
+    const ad = e.target.closest('[data-add]'); if(ad){ addLinhaConfig(ad.dataset.add); return; }
+    const dl = e.target.closest('[data-del]'); if(dl){ delLinhaConfig(dl.dataset.del, +dl.dataset.i); return; }
+  });
+}
+
+/* =========================================================
+   Inicialização
+   ========================================================= */
+(async function init(){
+  await carregar();
+  liberarFormatoBR(document); // corrige os campos estáticos do HTML (ex.: salário da vendedora)
+  wire();
+  const bt = $('#buildTag'); if(bt) bt.textContent = 'v. '+BUILD_TAG;
+  $('#lanMes').value = hojeMes();
+  montarEditorLancamento();
+  renderVendedoras();
+  renderConfig();
+  initCfgApiKey();
+  renderFolha();
+  renderDashboard();
+})();
+</script>
+</body>
+</html>

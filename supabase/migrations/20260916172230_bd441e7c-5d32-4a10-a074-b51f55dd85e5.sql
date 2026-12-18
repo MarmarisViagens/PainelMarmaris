@@ -1,0 +1,1 @@
+ALTER TABLE public.content_items ADD COLUMN IF NOT EXISTS pinned boolean NOT NULL DEFAULT false;

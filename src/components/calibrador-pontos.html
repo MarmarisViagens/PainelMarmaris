@@ -1,0 +1,957 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Calibrador do programa de pontos Marmaris</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,400;9..144,600&family=Instrument+Sans:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --paper:#EEF3F6; --surface:#FFFFFF; --soft:#F7FAFC;
+    --ink:#0E2A47; --ink-2:#4B6177; --line:#D3DDE5;
+    --sea:#0A8A90; --sea-tint:#DDF1F1;
+    --alert:#B83A2E; --alert-tint:#FBE8E5;
+    --sun-tint:#FCF1DC; --sun-ink:#8A5A0B;
+    --serif:'Fraunces', Georgia, 'Times New Roman', serif;
+    --sans:'Instrument Sans', system-ui, -apple-system, 'Segoe UI', sans-serif;
+  }
+  *{box-sizing:border-box}
+  body{margin:0;background:var(--paper);color:var(--ink);font:16px/1.5 var(--sans);font-variant-numeric:tabular-nums;-webkit-font-smoothing:antialiased}
+  .wrap{max-width:1200px;margin:0 auto;padding:0 24px}
+
+  header.top{background:var(--ink);color:#fff;padding:40px 0 104px}
+  .brand{font-family:var(--serif);font-size:1.15rem;opacity:.7;margin:0 0 10px}
+  h1{font-family:var(--serif);font-weight:600;font-size:2.6rem;line-height:1.08;margin:0 0 14px;max-width:18ch;letter-spacing:-.01em}
+  .lede{max-width:64ch;opacity:.85;margin:0}
+
+  .ticket{margin-top:-72px}
+  .ticket-inner{background:var(--surface);border-radius:16px;display:grid;grid-template-columns:1fr auto 320px;box-shadow:0 20px 44px -26px rgba(14,42,71,.55)}
+  .ticket-main{padding:32px 36px}
+  .eq{display:flex;flex-wrap:wrap;align-items:flex-end;gap:14px 22px}
+  .term{display:flex;flex-direction:column;gap:6px}
+  .term-label{font-size:.86rem;color:var(--ink-2)}
+  .term-val{display:flex;align-items:baseline;font-family:var(--serif);font-size:3.4rem;line-height:1;font-weight:400}
+  .term-val input{font:inherit;color:inherit;width:2.4ch;border:0;border-bottom:2px solid var(--line);background:transparent;padding:0 0 2px;text-align:right;border-radius:0}
+  .term-val input:hover{border-color:var(--ink-2)}
+  .term-val input:focus{outline:none;border-color:var(--sea)}
+  .term-val .unit{font-size:1.7rem;margin-left:3px;color:var(--ink-2)}
+  .op{font-family:var(--serif);font-size:2.2rem;color:var(--ink-2);padding-bottom:4px}
+  .result .term-val{color:var(--sea);font-weight:600}
+  .eq-note{margin:22px 0 0;color:var(--ink-2);max-width:58ch;font-size:.95rem}
+
+  .perf{position:relative;width:0;border-left:2px dashed var(--line);margin:20px 0}
+  .perf::before,.perf::after{content:'';position:absolute;left:-14px;width:26px;height:26px;border-radius:50%}
+  .perf::before{top:-33px;background:var(--ink)}
+  .perf::after{bottom:-33px;background:var(--paper)}
+
+  .ticket-stub{padding:28px 30px;display:flex;flex-direction:column;gap:13px;font-size:.92rem}
+  .stat{display:flex;justify-content:space-between;align-items:baseline;gap:14px}
+  .stat span{color:var(--ink-2);flex:1}
+  .stat b{font-weight:600;white-space:nowrap;text-align:right}
+  .stat small{display:block;font-weight:400;color:var(--ink-2);font-size:.78rem}
+  .stub-rule{border:0;border-top:1px solid var(--line);margin:4px 0}
+  .mini{font:inherit;font-weight:600;color:var(--ink);width:5ch;text-align:right;border:1px solid var(--line);border-radius:6px;padding:3px 6px;background:#fff}
+  .mini.wide{width:8ch}
+  select.mini{width:auto;text-align:left}
+
+  .block{margin-top:52px}
+  .block-head{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:flex-end;gap:16px;margin-bottom:16px}
+  h2{font-family:var(--serif);font-weight:600;font-size:1.7rem;line-height:1.15;margin:0 0 6px}
+  .block-head p{margin:0;color:var(--ink-2);max-width:62ch;font-size:.95rem}
+  .toolbar{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+  .toolbar label{font-size:.88rem;color:var(--ink-2);display:flex;align-items:center;gap:6px}
+
+  button{font:inherit;font-weight:500;font-size:.92rem;border-radius:8px;border:1px solid var(--line);background:var(--surface);color:var(--ink);padding:8px 14px;cursor:pointer}
+  button:hover{border-color:var(--ink-2)}
+  button.primary{background:var(--ink);color:#fff;border-color:var(--ink)}
+  button.primary:hover{background:#1A3C60}
+  button.danger-armed{background:var(--alert);border-color:var(--alert);color:#fff}
+  :focus-visible{outline:2px solid var(--sea);outline-offset:2px}
+
+  /* Curva e regras */
+  .rules{display:grid;grid-template-columns:380px 1fr;background:var(--surface);border:1px solid var(--line);border-radius:12px;overflow:hidden}
+  .rules-in{padding:24px;background:var(--soft);border-right:1px solid var(--line);display:flex;flex-direction:column;gap:14px;font-size:.92rem}
+  .tier{display:flex;flex-wrap:wrap;align-items:center;gap:6px 8px;color:var(--ink-2)}
+  .tier b{color:var(--ink);font-weight:600;min-width:7ch}
+  .rules-out{padding:20px 24px;overflow-x:auto}
+  .rules-out table{min-width:560px}
+  .rules-out p{margin:0 0 10px;font-size:.88rem;color:var(--ink-2)}
+  .rule-list{margin:0;padding:0 0 0 18px;font-size:.9rem;color:var(--ink-2);display:grid;gap:4px}
+  .rules-note{padding:16px 24px;border-top:1px solid var(--line);grid-column:1 / -1;background:var(--soft)}
+
+  /* Tabelas */
+  .table-wrap{background:var(--surface);border-radius:12px;border:1px solid var(--line);overflow-x:auto}
+  table{border-collapse:collapse;width:100%;min-width:1180px}
+  th{text-align:left;font-weight:500;font-size:.82rem;color:var(--ink-2);padding:12px 8px;border-bottom:1px solid var(--line);background:var(--soft);white-space:nowrap}
+  th.num{text-align:right}
+  td{padding:6px 8px;border-bottom:1px solid var(--line);vertical-align:middle}
+  tbody tr:last-child td{border-bottom:0}
+  td.num{text-align:right;white-space:nowrap}
+  tr.over{background:#FFF8F7}
+  .cell-in{font:inherit;color:inherit;border:1px solid transparent;border-radius:6px;background:transparent;padding:6px 8px;width:100%}
+  .cell-in:hover{border-color:var(--line)}
+  .cell-in:focus{border-color:var(--sea);background:#fff;outline:none}
+  .cell-in.num{text-align:right;width:6.5ch}
+  .cell-in.name{min-width:230px}
+  select.cell-in{width:auto;border-color:var(--line);background:#fff;padding:5px 6px;font-size:.88rem}
+  .pts-cell{display:flex;align-items:center;gap:6px;justify-content:flex-end}
+  .pts-in{width:9ch;font-weight:600;text-align:right;border-color:var(--line);background:#fff}
+  .tag{font-size:.72rem;padding:2px 8px;border-radius:99px;background:var(--sea-tint);color:var(--sea);font-weight:500}
+  .tag.fixo{background:var(--sun-tint);color:var(--sun-ink)}
+  .reset{border:0;background:none;padding:2px 4px;color:var(--ink-2);font-size:1rem;line-height:1}
+  .reset[hidden]{display:none}
+  .sug{display:block;font-size:.74rem;color:var(--ink-2);text-align:right;min-height:1em;padding-right:4px}
+  .weight{display:flex;flex-direction:column;align-items:flex-end;gap:5px;min-width:100px}
+  .w-num{font-size:.9rem}
+  .bar{position:relative;width:100px;height:6px;border-radius:3px;background:#E3EAF0}
+  .bar i{position:absolute;left:0;top:0;bottom:0;border-radius:3px;background:var(--sea);transition:width .2s}
+  .bar::after{content:'';position:absolute;left:66.67%;top:-3px;bottom:-3px;width:2px;background:var(--ink)}
+  tr.over .bar i{background:var(--alert)}
+  tr.over .w-num{color:var(--alert);font-weight:600}
+  .remove{border:0;background:none;color:var(--ink-2);font-size:1.25rem;padding:2px 8px;line-height:1}
+  .remove:hover{color:var(--alert)}
+  .legend{font-size:.85rem;color:var(--ink-2);margin:10px 2px 0}
+  .rules-out th, .rules-out td{padding:8px 10px}
+
+  /* Simulador */
+  .sim{display:grid;grid-template-columns:320px 1fr;background:var(--surface);border:1px solid var(--line);border-radius:12px;overflow:hidden}
+  .sim-in{padding:24px;background:var(--soft);border-right:1px solid var(--line);display:flex;flex-direction:column;gap:18px}
+  .field label{display:block;font-size:.86rem;color:var(--ink-2);margin-bottom:5px}
+  .field input,.field select{font:inherit;font-size:1.05rem;width:100%;padding:10px 12px;border:1px solid var(--line);border-radius:8px;background:#fff;color:var(--ink)}
+  .field input:focus,.field select:focus{outline:none;border-color:var(--sea)}
+  .hint{font-size:.78rem;color:var(--ink-2);margin-top:5px}
+  .hint button{font-size:.78rem;padding:1px 8px;margin-left:4px}
+  .sim-out{padding:24px 28px}
+  .figs{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:18px 24px;margin-bottom:20px}
+  .fig .k{font-size:.82rem;color:var(--ink-2)}
+  .fig .v{font-family:var(--serif);font-size:1.55rem;line-height:1.2}
+  .msg{padding:12px 14px;border-radius:8px;font-size:.92rem;margin-bottom:20px}
+  .msg.bad{background:var(--alert-tint);color:#7A2219}
+  .msg.good{background:var(--sea-tint);color:#075E62}
+  .msg.warn{background:var(--sun-tint);color:#6E4708}
+  .fig small{display:block;font-size:.76rem;color:var(--ink-2);margin-top:2px}
+  h3{font-size:1rem;font-weight:600;margin:0 0 10px}
+  .acct-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:14px}
+  .acct{border:1px solid var(--line);border-radius:10px;padding:14px;display:flex;flex-direction:column;gap:10px}
+  .acct-head{display:flex;align-items:center;gap:6px}
+  .acct-head .cell-in{font-weight:600;border-color:var(--line);background:#fff}
+  .acct-fields{display:grid;grid-template-columns:1fr 1fr;gap:8px 10px}
+  .acct-fields label{font-size:.76rem;color:var(--ink-2);display:flex;flex-direction:column;gap:3px}
+  .acct-fields label:nth-child(3){grid-column:1 / -1}
+  .acct-fields input{font:inherit;font-size:.95rem;color:var(--ink);padding:7px 9px;border:1px solid var(--line);border-radius:6px;background:#fff;width:100%}
+  .acct-fields input:focus{outline:none;border-color:var(--sea)}
+  .res{font-size:.88rem;border-top:1px dashed var(--line);padding-top:10px}
+  .res .ln{display:flex;justify-content:space-between;gap:10px;padding:1px 0}
+  .res .ln span{color:var(--ink-2)}
+  .res ul{margin:6px 0 4px;padding:0;list-style:none;display:grid;gap:3px}
+  .res li{display:flex;justify-content:space-between;gap:8px}
+  .res li em{font-style:normal;color:var(--ink-2);white-space:nowrap}
+  .res .sub{margin:8px 0 2px;font-weight:600;font-size:.82rem}
+  .res .muted{color:var(--ink-2);margin:6px 0 0}
+  .empty{color:var(--ink-2);font-size:.92rem;margin:0}
+
+  .foot{display:flex;justify-content:space-between;flex-wrap:wrap;gap:12px;align-items:center;margin-top:44px;margin-bottom:64px;padding-top:20px;border-top:1px solid var(--line)}
+  .status{font-size:.86rem;color:var(--ink-2)}
+
+  dialog{border:0;border-radius:14px;padding:24px;max-width:560px;width:calc(100% - 32px);color:var(--ink);box-shadow:0 24px 60px -20px rgba(14,42,71,.6)}
+  dialog::backdrop{background:rgba(14,42,71,.45)}
+  dialog h2{font-size:1.35rem}
+  dialog textarea{width:100%;height:380px;font:.88rem/1.5 var(--sans);border:1px solid var(--line);border-radius:8px;padding:12px;color:var(--ink);resize:vertical}
+  .dlg-actions{display:flex;justify-content:flex-end;gap:10px;margin-top:14px}
+
+  @media (max-width:900px){
+    .ticket-inner{grid-template-columns:1fr}
+    .perf{width:auto;height:0;border-left:0;border-top:2px dashed var(--line);margin:0 20px}
+    .perf::before,.perf::after{display:none}
+    .sim,.rules{grid-template-columns:1fr}
+    .sim-in,.rules-in{border-right:0;border-bottom:1px solid var(--line)}
+    .figs{grid-template-columns:repeat(2,minmax(0,1fr))}
+  }
+  @media (max-width:560px){
+    .wrap{padding:0 16px}
+    h1{font-size:2rem}
+    .ticket-main{padding:24px 20px}
+    .ticket-stub{padding:22px 20px}
+    .term-val{font-size:2.5rem}
+    .op{font-size:1.6rem;padding-bottom:6px}
+  }
+  @media (prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+
+<header class="top">
+  <div class="wrap">
+    <p class="brand">Marmaris</p>
+    <h1>Calibrador do programa de pontos</h1>
+    <p class="lede">Cada titular acumula pontos pelo valor do pacote que pagou, com uma curva que reduz a taxa nas faixas mais altas. Os brindes têm categoria e trava de resgate. Ajuste a comissão, o teto, a curva e o catálogo para ver quanto cada resgate consome da comissão.</p>
+  </div>
+</header>
+
+<section class="wrap ticket" aria-label="Parâmetros do programa">
+  <div class="ticket-inner">
+    <div class="ticket-main">
+      <div class="eq">
+        <label class="term">
+          <span class="term-label">Comissão média</span>
+          <span class="term-val"><input id="comissao" inputmode="decimal" aria-label="Comissão média em porcentagem"><span class="unit">%</span></span>
+        </label>
+        <span class="op" aria-hidden="true">×</span>
+        <label class="term">
+          <span class="term-label">Teto sobre a comissão</span>
+          <span class="term-val"><input id="teto" inputmode="decimal" aria-label="Teto do programa em porcentagem da comissão"><span class="unit">%</span></span>
+        </label>
+        <span class="op" aria-hidden="true">=</span>
+        <div class="term result">
+          <span class="term-label">Custo por ponto</span>
+          <span class="term-val"><output id="custoPonto">R$ 0,0150</output></span>
+        </div>
+      </div>
+      <p class="eq-note" id="eqNote"></p>
+    </div>
+
+    <div class="perf" aria-hidden="true"></div>
+
+    <div class="ticket-stub">
+      <div class="stat"><span>Viagem necessária para cada R$ 1 em brinde (na 1ª faixa)</span><b id="reaisPorReal"></b></div>
+      <div class="stat"><span>Custo máximo sobre o valor da viagem (na 1ª faixa)</span><b id="pctViagem"></b></div>
+      <hr class="stub-rule">
+      <label class="stat"><span>Over médio sobre a viagem</span><b><input id="overMedio" class="mini" inputmode="decimal"> %</b></label>
+      <div class="stat"><span>Peso na receita com o over</span><b id="pesoReceita"></b></div>
+      <hr class="stub-rule">
+      <label class="stat"><span>Arredondar pontos para múltiplos de</span>
+        <b><select id="arred" class="mini">
+          <option value="100">100</option>
+          <option value="500">500</option>
+          <option value="1000">1.000</option>
+        </select></b>
+      </label>
+      <div class="stat"><span>Brindes acima do teto</span><b id="overCount"></b></div>
+    </div>
+  </div>
+</section>
+
+<section class="wrap block" aria-labelledby="curvaTitle">
+  <div class="block-head">
+    <div>
+      <h2 id="curvaTitle">Curva de pontuação e regras</h2>
+      <p>Os pontos são calculados por titular da conta, sobre o valor do pacote dele mais o dos menores sob sua responsabilidade. Quanto maior o valor, menor a taxa nas faixas seguintes.</p>
+    </div>
+  </div>
+  <div class="rules">
+    <div class="rules-in">
+      <div class="tier"><b>Faixa 1</b> até R$ <input id="f1" class="mini wide" inputmode="decimal"> → <input id="r1" class="mini" inputmode="decimal"> pt por R$</div>
+      <div class="tier"><b>Faixa 2</b> até R$ <input id="f2" class="mini wide" inputmode="decimal"> → <input id="r2" class="mini" inputmode="decimal"> pt por R$</div>
+      <div class="tier"><b>Faixa 3</b> acima disso → <input id="r3" class="mini" inputmode="decimal"> pt por R$</div>
+      <hr class="stub-rule" style="width:100%">
+      <div class="tier">Máximo de itens de Apoio por titular em cada viagem <input id="maxApoio" class="mini" inputmode="numeric"></div>
+      <div class="tier">Validade dos pontos (meses após o retorno) <input id="validade" class="mini" inputmode="numeric"></div>
+    </div>
+    <div class="rules-out">
+      <p>Como a curva se comporta para um titular sozinho, sem saldo anterior, com o resgate sugerido (1 de Alta Categoria mais os itens de Apoio que couberem).</p>
+      <table>
+        <thead><tr>
+          <th class="num">Valor da conta</th>
+          <th class="num">Pontos pela curva</th>
+          <th class="num">Pontos no 1:1</th>
+          <th class="num">Mantém</th>
+          <th class="num">Custo do resgate</th>
+          <th class="num">Peso na comissão</th>
+        </tr></thead>
+        <tbody id="curvaBody"></tbody>
+      </table>
+    </div>
+    <div class="rules-note">
+      <ul class="rule-list" id="ruleList"></ul>
+    </div>
+  </div>
+</section>
+
+<section class="wrap block" aria-labelledby="catTitle">
+  <div class="block-head">
+    <div>
+      <h2 id="catTitle">Catálogo de brindes</h2>
+      <p>Os pontos são calculados a partir do custo final e do custo por ponto. Digite um valor na coluna de pontos para fixar o preço manualmente; apague o campo ou use ↺ para voltar ao cálculo automático. Os Coringas A e B estão com o teto de custo, e basta trocar pelos produtos reais.</p>
+    </div>
+    <div class="toolbar">
+      <label>Margem padrão <input id="margemPadrao" class="mini" inputmode="decimal"> %</label>
+      <button id="applyMargin">Aplicar a todos</button>
+      <button id="sortBtn">Ordenar por pontos</button>
+      <button id="addBtn" class="primary">Adicionar brinde</button>
+    </div>
+  </div>
+
+  <div class="table-wrap">
+    <table>
+      <thead>
+        <tr>
+          <th>Brinde</th>
+          <th>Categoria</th>
+          <th class="num">Produto (R$)</th>
+          <th class="num">Frete (R$)</th>
+          <th class="num">Margem (%)</th>
+          <th class="num">Custo final</th>
+          <th class="num">Pontos</th>
+          <th class="num">Custo por ponto</th>
+          <th class="num">Peso na comissão</th>
+          <th class="num">Valor necessário na conta</th>
+          <th><span style="position:absolute;left:-9999px">Remover</span></th>
+        </tr>
+      </thead>
+      <tbody id="tbody"></tbody>
+    </table>
+  </div>
+  <p class="legend" id="legend"></p>
+</section>
+
+<section class="wrap block" aria-labelledby="simTitle">
+  <div class="block-head">
+    <div>
+      <h2 id="simTitle">Simulador de venda</h2>
+      <p>Cada titular de conta recebe os pontos do valor que pagou. O valor dos menores entra na conta do responsável.</p>
+    </div>
+  </div>
+  <div class="sim">
+    <div class="sim-in">
+      <div class="field">
+        <label for="cenario">Carregar um exemplo</label>
+        <select id="cenario">
+          <option value="">Escolha…</option>
+          <option value="familia">Família de 4 · R$ 140 mil</option>
+          <option value="casal">Casal · R$ 140 mil</option>
+          <option value="unico">Titular único · R$ 140 mil</option>
+        </select>
+      </div>
+      <div class="field">
+        <label for="simCom">Comissão desta venda (%)</label>
+        <input id="simCom" inputmode="decimal">
+        <div class="hint" id="simComHint"></div>
+      </div>
+      <div class="field">
+        <label for="simOver">Over total da venda (R$)</label>
+        <input id="simOver" inputmode="decimal">
+        <div class="hint">Valor acima do preço do fornecedor. Já está dentro do valor da viagem, que gera os pontos. A comissão é calculada sem ele.</div>
+      </div>
+      <button id="addConta">Adicionar titular</button>
+    </div>
+    <div class="sim-out">
+      <div class="figs">
+        <div class="fig"><div class="k">Pontos gerados</div><div class="v" id="oGerados"></div></div>
+        <div class="fig"><div class="k">Se fosse 1:1 (modelo antigo)</div><div class="v" id="oAntigo"></div><small id="oAntigoDet"></small></div>
+        <div class="fig"><div class="k">Receita da Marmaris</div><div class="v" id="oCom"></div><small id="oComDet"></small></div>
+        <div class="fig"><div class="k">Valor a reservar</div><div class="v" id="oReserva"></div></div>
+      </div>
+      <div class="msg" id="oMsg"></div>
+      <h3>Titulares da venda</h3>
+      <div class="acct-grid" id="contas"></div>
+    </div>
+  </div>
+</section>
+
+<footer class="wrap foot">
+  <span class="status" id="status"></span>
+  <div class="toolbar">
+    <button id="resetAll">Restaurar valores iniciais</button>
+    <button id="waBtn" class="primary">Gerar texto para WhatsApp</button>
+  </div>
+</footer>
+
+<dialog id="waDialog">
+  <h2>Texto para WhatsApp</h2>
+  <textarea id="waText" readonly></textarea>
+  <div class="dlg-actions">
+    <button id="waClose">Fechar</button>
+    <button id="waCopy" class="primary">Copiar texto</button>
+  </div>
+</dialog>
+
+<script>
+const KEY = 'marmaris-pontos-config-v2';
+const DEFAULT = {
+  versao: 3,
+  comissao: 15, teto: 10, arred: 500, margemPadrao: 25, overMedio: 0,
+  curva: { f1: 20000, r1: 1, f2: 50000, r2: 0.5, r3: 0.25 },
+  regras: { maxApoio: 3, validade: 24 },
+  sim: {
+    comissao: 15, comVinculada: true, over: 0,
+    contas: [
+      { id: 1, nome: 'Titular 1', proprio: 50000, menores: 20000, saldo: 0 },
+      { id: 2, nome: 'Titular 2', proprio: 50000, menores: 20000, saldo: 0 }
+    ]
+  },
+  itens: [
+    { id: 1,  nome: 'Tag de Mala em Couro',        cat: 'apoio', produto: 45,  frete: 25, margem: 25, pontos: null },
+    { id: 2,  nome: 'Necessaire de Viagem',        cat: 'apoio', produto: 60,  frete: 30, margem: 25, pontos: null },
+    { id: 3,  nome: 'Porta-Passaporte Duplo',      cat: 'apoio', produto: 70,  frete: 25, margem: 25, pontos: null },
+    { id: 4,  nome: 'Kit Frascos de Viagem',       cat: 'apoio', produto: 85,  frete: 30, margem: 25, pontos: null },
+    { id: 5,  nome: 'Almofada de Pescoço Memória', cat: 'apoio', produto: 90,  frete: 35, margem: 25, pontos: null },
+    { id: 6,  nome: 'Power Bank 20.000mAh',        cat: 'apoio', produto: 130, frete: 35, margem: 25, pontos: null },
+    { id: 13, nome: 'Copo Térmico Stanley',        cat: 'apoio', produto: 150, frete: 0,  margem: 25, pontos: null },
+    { id: 11, nome: 'Organizador de Mala',         cat: 'apoio', produto: 200, frete: 0,  margem: 25, pontos: null },
+    { id: 7,  nome: 'Mala de Viagem',              cat: 'alta',  produto: 200, frete: 80, margem: 25, pontos: null },
+    { id: 8,  nome: 'Caixa de Som JBL Go 3',       cat: 'alta',  produto: 240, frete: 40, margem: 25, pontos: null },
+    { id: 9,  nome: 'Apple AirTag',                cat: 'alta',  produto: 280, frete: 35, margem: 25, pontos: null },
+    { id: 14, nome: 'Stanley Quencher 887ml',      cat: 'alta',  produto: 350, frete: 0,  margem: 25, pontos: null },
+    { id: 12, nome: 'JBL Tune Beam 2',             cat: 'alta',  produto: 400, frete: 0,  margem: 25, pontos: null },
+    { id: 10, nome: 'Câmera Instax Mini',          cat: 'alta',  produto: 450, frete: 50, margem: 25, pontos: null },
+    { id: 15, nome: 'Kindle 16GB',                 cat: 'alta',  produto: 800, frete: 0,  margem: 25, pontos: null },
+    { id: 16, nome: 'AirPods 5',                   cat: 'alta',  produto: 1000, frete: 0, margem: 25, pontos: null },
+    { id: 17, nome: 'AirPods Pro 3',               cat: 'alta',  produto: 1500, frete: 0, margem: 25, pontos: null }
+  ]
+};
+const SCENARIOS = {
+  familia: [ { nome: 'Titular 1', proprio: 50000, menores: 20000 }, { nome: 'Titular 2', proprio: 50000, menores: 20000 } ],
+  casal:   [ { nome: 'Titular 1', proprio: 70000, menores: 0 }, { nome: 'Titular 2', proprio: 70000, menores: 0 } ],
+  unico:   [ { nome: 'Titular 1', proprio: 140000, menores: 0 } ]
+};
+const clone = o => JSON.parse(JSON.stringify(o));
+let state = clone(DEFAULT);
+const $ = id => document.getElementById(id);
+
+/* ---------- formatação e leitura ---------- */
+const brl  = v => v.toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' });
+const brl4 = v => 'R$ ' + v.toLocaleString('pt-BR', { minimumFractionDigits: 4, maximumFractionDigits: 4 });
+const int  = v => Math.round(v).toLocaleString('pt-BR');
+const pct  = (v, d = 1) => v.toLocaleString('pt-BR', { minimumFractionDigits: d, maximumFractionDigits: d }) + '%';
+const fmtIn = v => (Number.isFinite(v) ? v : 0).toLocaleString('pt-BR', { maximumFractionDigits: 2, useGrouping: false });
+function parseDec(s) {
+  s = String(s).trim().replace(/\s|R\$|%/g, '');
+  if (s === '') return NaN;
+  if (s.includes(',')) s = s.replace(/\./g, '').replace(',', '.');
+  return parseFloat(s);
+}
+function parsePts(s) {
+  const d = String(s).replace(/\D/g, '');
+  return d === '' ? null : parseInt(d, 10);
+}
+const esc = s => String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+
+/* ---------- regras do programa ---------- */
+const custoPonto = () => (state.comissao * state.teto) / 10000;
+const custoFinal = it => (it.produto + it.frete) * (1 + it.margem / 100);
+function autoPts(it) {
+  const cp = custoPonto();
+  if (cp <= 0) return 0;
+  const step = state.arred;
+  return Math.ceil(custoFinal(it) / cp / step - 1e-6) * step;
+}
+const pts = it => (it.pontos != null ? it.pontos : autoPts(it));
+function pesoComissao(it) {
+  const p = pts(it);
+  if (!p || !state.comissao) return Infinity;
+  return custoFinal(it) / (p * state.comissao / 100) * 100;
+}
+const findItem = id => state.itens.find(i => String(i.id) === String(id));
+const isAlta = it => it.cat === 'alta';
+
+/* curva por faixas, aplicada ao valor de cada titular */
+function faixas() {
+  const c = state.curva;
+  const f1 = Math.max(0, c.f1), f2 = Math.max(f1, c.f2);
+  return { f1, f2, r1: c.r1, r2: c.r2, r3: c.r3 };
+}
+function pontosCurva(v) {
+  const k = faixas();
+  v = Math.max(0, v || 0);
+  const a = Math.min(v, k.f1) * k.r1;
+  const b = Math.min(Math.max(v - k.f1, 0), k.f2 - k.f1) * k.r2;
+  const d = Math.max(v - k.f2, 0) * k.r3;
+  return Math.floor(a + b + d + 1e-9);
+}
+function valorParaPontos(p) {
+  const k = faixas();
+  const p1 = k.f1 * k.r1, p2 = p1 + (k.f2 - k.f1) * k.r2;
+  if (p <= p1) return k.r1 > 0 ? p / k.r1 : Infinity;
+  if (p <= p2) return k.r2 > 0 ? k.f1 + (p - p1) / k.r2 : Infinity;
+  return k.r3 > 0 ? k.f2 + (p - p2) / k.r3 : Infinity;
+}
+
+/* resgate sugerido: 1 item de Alta Categoria + até N de Apoio, 1 de cada produto */
+function planoResgate(total) {
+  const max = state.regras.maxApoio;
+  const alta = state.itens.filter(i => isAlta(i) && pts(i) > 0 && pts(i) <= total)
+    .sort((a, b) => pts(b) - pts(a))[0] || null;
+  let sobra = total - (alta ? pts(alta) : 0);
+  const apoios = [];
+  const pool = state.itens.filter(i => !isAlta(i) && pts(i) > 0).sort((a, b) => pts(b) - pts(a));
+  for (const it of pool) {
+    if (apoios.length >= max) break;
+    if (pts(it) <= sobra) { apoios.push(it); sobra -= pts(it); }
+  }
+  const custo = (alta ? custoFinal(alta) : 0) + apoios.reduce((s, i) => s + custoFinal(i), 0);
+  return { alta, apoios, sobra, custo };
+}
+
+/* ---------- tabela do catálogo ---------- */
+function rowHTML(it) {
+  const n = esc(it.nome);
+  return `<tr data-id="${it.id}">
+    <td><input class="cell-in name" data-f="nome" value="${n}" aria-label="Nome do brinde"></td>
+    <td><select class="cell-in" data-f="cat" aria-label="Categoria de ${n}">
+      <option value="apoio"${isAlta(it) ? '' : ' selected'}>Apoio</option>
+      <option value="alta"${isAlta(it) ? ' selected' : ''}>Alta Categoria</option>
+    </select></td>
+    <td class="num"><input class="cell-in num" data-f="produto" inputmode="decimal" value="${fmtIn(it.produto)}" aria-label="Custo do produto de ${n}"></td>
+    <td class="num"><input class="cell-in num" data-f="frete" inputmode="decimal" value="${fmtIn(it.frete)}" aria-label="Frete de ${n}"></td>
+    <td class="num"><input class="cell-in num" data-f="margem" inputmode="decimal" value="${fmtIn(it.margem)}" aria-label="Margem de ${n}"></td>
+    <td class="num c-final"></td>
+    <td class="num">
+      <div class="pts-cell">
+        <span class="tag"></span>
+        <input class="cell-in pts-in" data-f="pontos" inputmode="numeric" aria-label="Pontos para resgatar ${n}">
+        <button class="reset" title="Voltar ao cálculo automático" aria-label="Voltar ao cálculo automático">↺</button>
+      </div>
+      <span class="sug"></span>
+    </td>
+    <td class="num c-cpp"></td>
+    <td class="num"><div class="weight"><span class="w-num"></span><span class="bar"><i></i></span></div></td>
+    <td class="num c-trip"></td>
+    <td><button class="remove" aria-label="Remover ${n}">×</button></td>
+  </tr>`;
+}
+function renderTable() {
+  $('tbody').innerHTML = state.itens.map(rowHTML).join('');
+  updateAll();
+}
+
+function updateRows() {
+  let over = 0;
+  $('tbody').querySelectorAll('tr').forEach(tr => {
+    const it = findItem(tr.dataset.id);
+    if (!it) return;
+    const cf = custoFinal(it), auto = autoPts(it), p = pts(it), w = pesoComissao(it);
+    const manual = it.pontos != null;
+    tr.querySelector('.c-final').textContent = brl(cf);
+    const inp = tr.querySelector('.pts-in');
+    if (document.activeElement !== inp) inp.value = int(p);
+    const tag = tr.querySelector('.tag');
+    tag.textContent = manual ? 'fixo' : 'auto';
+    tag.classList.toggle('fixo', manual);
+    tr.querySelector('.reset').hidden = !manual;
+    tr.querySelector('.sug').textContent = manual ? `sugerido ${int(auto)}` : '';
+    tr.querySelector('.c-cpp').textContent = p > 0 ? brl4(cf / p) : '—';
+    const isOver = w > state.teto + 1e-9;
+    if (isOver) over++;
+    tr.classList.toggle('over', isOver);
+    tr.querySelector('.w-num').textContent = Number.isFinite(w) ? pct(w) : 'sem pontos';
+    const width = Number.isFinite(w) && state.teto > 0 ? Math.min(w / (state.teto * 1.5), 1) * 100 : 100;
+    tr.querySelector('.bar i').style.width = width + '%';
+    const vt = p > 0 ? valorParaPontos(p) : Infinity;
+    tr.querySelector('.c-trip').textContent = Number.isFinite(vt) ? brl(Math.ceil(vt)) : '—';
+  });
+  $('overCount').textContent = `${over} de ${state.itens.length}`;
+  $('overCount').style.color = over ? 'var(--alert)' : '';
+  $('legend').textContent = `A marca preta na barra é o teto de ${pct(state.teto)} da comissão. Brindes em vermelho custam mais do que os pontos cobrem. "Valor necessário na conta" é quanto um titular precisa ter pago, pela curva, para alcançar o brinde sem saldo anterior.`;
+}
+
+/* ---------- bilhete (parâmetros) ---------- */
+function updateTicket() {
+  const cp = custoPonto();
+  $('custoPonto').textContent = brl4(cp);
+  $('reaisPorReal').textContent = cp > 0 ? brl(1 / cp) : '—';
+  $('pctViagem').textContent = pct(state.comissao * state.teto / 100, 2);
+  const o = state.overMedio / 100, c = state.comissao / 100;
+  const receita = (1 - o) * c + o;
+  $('pesoReceita').innerHTML = receita > 0
+    ? `${pct(cp / receita * 100)}<small>${state.overMedio > 0 ? 'receita: ' + pct(receita * 100) + ' da venda' : 'sem over'}</small>`
+    : '—';
+  $('eqNote').textContent = cp > 0
+    ? `Numa viagem de R$ 20.000, a comissão é de ${brl(20000 * state.comissao / 100)} e o programa consome no máximo ${brl(20000 * cp)} dela.`
+    : 'Defina a comissão e o teto para calcular o custo por ponto.';
+}
+
+/* ---------- curva e regras ---------- */
+function updateCurva() {
+  const c = state.comissao / 100;
+  const amostras = [10000, 20000, 35000, 50000, 70000, 140000];
+  $('curvaBody').innerHTML = amostras.map(v => {
+    const g = pontosCurva(v);
+    const plan = planoResgate(g);
+    const com = v * c;
+    const peso = com > 0 ? plan.custo / com * 100 : Infinity;
+    const alerta = Number.isFinite(peso) && peso > state.teto + 1e-9;
+    return `<tr>
+      <td class="num">${brl(v)}</td>
+      <td class="num"><b>${int(g)}</b></td>
+      <td class="num">${int(v)}</td>
+      <td class="num">${pct(g / v * 100, 0)}</td>
+      <td class="num">${brl(plan.custo)}</td>
+      <td class="num"${alerta ? ' style="color:var(--alert);font-weight:600"' : ''}>${Number.isFinite(peso) ? pct(peso) : '—'}</td>
+    </tr>`;
+  }).join('');
+  const r = state.regras;
+  $('ruleList').innerHTML = [
+    'Os pontos vão para a conta do titular que pagou. O valor dos menores entra na conta do responsável.',
+    `Alta Categoria: no máximo 1 brinde por titular em cada viagem. Apoio: 1 unidade de cada produto, no máximo ${r.maxApoio} por titular em cada viagem.`,
+    `Os pontos expiram ${r.validade} meses após a data de retorno, lote a lote.`,
+    'Não há transferência de pontos entre contas.'
+  ].map(t => `<li>${esc(t)}</li>`).join('');
+}
+
+/* ---------- simulador ---------- */
+function contaHTML(ct) {
+  return `<div class="acct" data-id="${ct.id}">
+    <div class="acct-head">
+      <input class="cell-in name" data-f="nome" value="${esc(ct.nome)}" aria-label="Nome do titular">
+      <button class="remove" aria-label="Remover titular">×</button>
+    </div>
+    <div class="acct-fields">
+      <label>Pacote do titular (R$)<input data-f="proprio" inputmode="decimal" value="${fmtIn(ct.proprio)}"></label>
+      <label>Menores sob responsabilidade (R$)<input data-f="menores" inputmode="decimal" value="${fmtIn(ct.menores)}"></label>
+      <label>Pontos que já tem<input data-f="saldo" inputmode="numeric" value="${int(ct.saldo || 0)}"></label>
+    </div>
+    <div class="res"></div>
+  </div>`;
+}
+function renderContas() {
+  $('contas').innerHTML = state.sim.contas.map(contaHTML).join('');
+  updateAll();
+}
+
+function updateSim() {
+  const s = state.sim;
+  if (s.comVinculada) {
+    s.comissao = state.comissao;
+    if (document.activeElement !== $('simCom')) $('simCom').value = fmtIn(s.comissao);
+  }
+  $('simComHint').innerHTML = s.comVinculada
+    ? 'Igual à comissão média. Altere se o produto paga outra comissão.'
+    : `Diferente da média de ${pct(state.comissao)}. <button type="button" id="relink">Usar a média</button>`;
+  const rl = $('relink');
+  if (rl) rl.onclick = () => { s.comVinculada = true; updateAll(); };
+
+  const c = (s.comissao || 0) / 100;
+  const cp = custoPonto();
+  let totalValor = 0, gerados = 0, antigo = 0;
+  const dados = s.contas.map(ct => {
+    const valor = (ct.proprio || 0) + (ct.menores || 0);
+    const g = pontosCurva(valor), a = Math.floor(valor);
+    const total = (ct.saldo || 0) + g;
+    totalValor += valor; gerados += g; antigo += a;
+    return { ct, valor, g, a, total, plan: planoResgate(total) };
+  });
+  const overV = Math.min(Math.max(0, s.over || 0), totalValor);
+  const comV = (totalValor - overV) * c;
+  const receita = comV + overV;
+  const reserva = gerados * cp;
+  const teto = state.teto / 100;
+  const pesoCom = comV > 0 ? reserva / comV * 100 : Infinity;
+  const pesoRec = receita > 0 ? reserva / receita * 100 : Infinity;
+  const overMin = teto > 0 && c < 1 ? Math.max(0, (reserva / teto - totalValor * c) / (1 - c)) : Infinity;
+
+  $('oGerados').textContent = int(gerados);
+  $('oAntigo').textContent = int(antigo);
+  $('oAntigoDet').textContent = antigo > 0 ? `a curva entrega ${pct(gerados / antigo * 100, 0)} do 1:1` : '';
+  $('oCom').textContent = brl(receita);
+  $('oComDet').textContent = `comissão ${brl(comV)} + over ${brl(overV)}`;
+  $('oReserva').textContent = brl(reserva);
+
+  const msg = $('oMsg');
+  const lim = state.teto + 0.01;
+  if (gerados === 0) {
+    msg.className = 'msg good';
+    msg.textContent = 'Informe o valor do pacote de pelo menos um titular para simular.';
+  } else if (pesoCom <= lim) {
+    msg.className = 'msg good';
+    msg.textContent = `Os pontos desta venda consomem ${pct(pesoCom)} da comissão` +
+      (overV > 0 ? ` e ${pct(pesoRec)} da receita total com o over` : '') +
+      `, dentro do teto de ${pct(state.teto)}. Separe ${brl(reserva)} na reserva do programa.`;
+  } else if (pesoRec <= lim) {
+    msg.className = 'msg warn';
+    msg.textContent = `A comissão sozinha não cobre os pontos desta venda: eles consomem ${pct(pesoCom)} dela. Com o over de ${brl(overV)}, o peso cai para ${pct(pesoRec)} da receita, dentro do teto de ${pct(state.teto)}. Separe ${brl(reserva)} na reserva do programa.`;
+  } else if (receita > 0) {
+    msg.className = 'msg bad';
+    msg.textContent = `Os pontos desta venda consomem ${pct(pesoRec)} da receita` +
+      (overV > 0 ? ', mesmo contando o over' : '') +
+      `, acima do teto de ${pct(state.teto)}.` +
+      (Number.isFinite(overMin) && overMin <= totalValor ? ` Para ficar dentro do teto, esta venda precisaria de um over de pelo menos ${brl(overMin)}.` : '');
+  } else {
+    msg.className = 'msg bad';
+    msg.textContent = 'Esta venda não gera comissão nem over, mas gera pontos. Todo o custo dos pontos sai de outras vendas.';
+  }
+
+  dados.forEach(d => {
+    const el = document.querySelector(`.acct[data-id="${d.ct.id}"] .res`);
+    if (!el) return;
+    const { plan } = d;
+    const comConta = d.valor * c;
+    const peso = comConta > 0 ? plan.custo / comConta * 100 : Infinity;
+    const itens = [plan.alta, ...plan.apoios].filter(Boolean);
+    el.innerHTML = `
+      <div class="ln"><span>Pontos gerados</span><b>${int(d.g)}</b></div>
+      <div class="ln"><span>No modelo 1:1 seriam</span><span>${int(d.a)}</span></div>
+      <div class="ln"><span>Saldo após a viagem</span><b>${int(d.total)}</b></div>
+      <div class="sub">Resgate sugerido</div>
+      ${itens.length ? `<ul>${itens.map(i => `<li><span>${esc(i.nome)}${isAlta(i) ? ' · Alta' : ''}</span><em>${int(pts(i))} pts</em></li>`).join('')}</ul>
+        <div class="ln"><span>Sobram</span><span>${int(plan.sobra)} pts</span></div>
+        <div class="ln"><span>Custo dos brindes</span><b>${brl(plan.custo)}</b></div>
+        <div class="ln"><span>Peso na comissão da conta</span><b${Number.isFinite(peso) && peso > state.teto + 0.01 ? ' style="color:var(--alert)"' : ''}>${Number.isFinite(peso) ? pct(peso) : '—'}</b></div>`
+        : '<p class="muted">Este saldo ainda não alcança nenhum brinde. Os pontos ficam na carteira até a próxima viagem.</p>'}`;
+  });
+}
+
+function updateAll() {
+  updateTicket();
+  updateCurva();
+  updateRows();
+  updateSim();
+  scheduleSave();
+}
+
+/* ---------- salvar ---------- */
+let saveTimer = null;
+const hasStorage = () => typeof window.storage !== 'undefined' && window.storage && typeof window.storage.set === 'function';
+function scheduleSave() {
+  if (!hasStorage()) return;
+  clearTimeout(saveTimer);
+  $('status').textContent = 'Salvando…';
+  saveTimer = setTimeout(async () => {
+    try {
+      const r = await window.storage.set(KEY, JSON.stringify(state), false);
+      const t = new Date().toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit' });
+      $('status').textContent = r ? `Ajustes salvos às ${t}` : 'Não foi possível salvar os ajustes. Tente alterar um valor novamente.';
+    } catch (e) {
+      $('status').textContent = 'Não foi possível salvar os ajustes. Tente alterar um valor novamente.';
+    }
+  }, 1200);
+}
+async function load() {
+  if (!hasStorage()) {
+    $('status').textContent = 'Os ajustes valem só enquanto esta página estiver aberta. Use o texto para WhatsApp para guardar o resultado.';
+    return;
+  }
+  try {
+    const r = await window.storage.get(KEY, false);
+    if (r && r.value) {
+      const saved = JSON.parse(r.value);
+      state = Object.assign(clone(DEFAULT), saved);
+      state.curva = Object.assign(clone(DEFAULT.curva), saved.curva || {});
+      state.regras = Object.assign(clone(DEFAULT.regras), saved.regras || {});
+      state.sim = Object.assign(clone(DEFAULT.sim), saved.sim || {});
+      if (!Array.isArray(state.sim.contas) || !state.sim.contas.length) state.sim.contas = clone(DEFAULT.sim.contas);
+      state.itens.forEach(i => { if (!i.cat) i.cat = 'apoio'; });
+      if ((saved.versao || 2) < 3) {
+        // versão 3: Coringas viram produtos reais e entram os brindes novos
+        const antigo = { 11: 'Coringa A (a definir)', 12: 'Coringa B (a definir)' };
+        DEFAULT.itens.forEach(d => {
+          const ex = state.itens.find(i => i.id === d.id);
+          if (!ex) state.itens.push(clone(d));
+          else if (antigo[d.id] && ex.nome === antigo[d.id]) Object.assign(ex, clone(d));
+        });
+        state.itens.sort((a, b) => pts(a) - pts(b));
+      }
+      state.versao = 3;
+      $('status').textContent = 'Ajustes anteriores carregados.';
+    }
+  } catch (e) { /* nada salvo ainda */ }
+}
+
+/* ---------- campos ---------- */
+function fillInputs() {
+  $('comissao').value = fmtIn(state.comissao);
+  $('teto').value = fmtIn(state.teto);
+  $('margemPadrao').value = fmtIn(state.margemPadrao);
+  $('arred').value = String(state.arred);
+  $('overMedio').value = fmtIn(state.overMedio);
+  $('f1').value = fmtIn(state.curva.f1);
+  $('r1').value = fmtIn(state.curva.r1);
+  $('f2').value = fmtIn(state.curva.f2);
+  $('r2').value = fmtIn(state.curva.r2);
+  $('r3').value = fmtIn(state.curva.r3);
+  $('maxApoio').value = String(state.regras.maxApoio);
+  $('validade').value = String(state.regras.validade);
+  $('simCom').value = fmtIn(state.sim.comissao);
+  $('simOver').value = fmtIn(state.sim.over || 0);
+}
+
+function bindNumber(id, setter, reformat) {
+  const el = $(id);
+  el.addEventListener('input', () => {
+    const v = parseDec(el.value);
+    if (Number.isFinite(v) && v >= 0) { setter(v); updateAll(); }
+  });
+  el.addEventListener('blur', () => { el.value = reformat(); });
+}
+bindNumber('comissao', v => state.comissao = Math.min(v, 100), () => fmtIn(state.comissao));
+bindNumber('teto', v => state.teto = Math.min(v, 100), () => fmtIn(state.teto));
+bindNumber('margemPadrao', v => state.margemPadrao = v, () => fmtIn(state.margemPadrao));
+bindNumber('overMedio', v => state.overMedio = Math.min(v, 100), () => fmtIn(state.overMedio));
+bindNumber('f1', v => state.curva.f1 = v, () => fmtIn(state.curva.f1));
+bindNumber('r1', v => state.curva.r1 = v, () => fmtIn(state.curva.r1));
+bindNumber('f2', v => state.curva.f2 = v, () => fmtIn(state.curva.f2));
+bindNumber('r2', v => state.curva.r2 = v, () => fmtIn(state.curva.r2));
+bindNumber('r3', v => state.curva.r3 = v, () => fmtIn(state.curva.r3));
+bindNumber('maxApoio', v => state.regras.maxApoio = Math.round(v), () => String(state.regras.maxApoio));
+bindNumber('validade', v => state.regras.validade = Math.max(1, Math.round(v)), () => String(state.regras.validade));
+bindNumber('simOver', v => state.sim.over = v, () => fmtIn(state.sim.over || 0));
+bindNumber('simCom', v => { state.sim.comissao = Math.min(v, 100); state.sim.comVinculada = false; }, () => fmtIn(state.sim.comissao));
+$('arred').addEventListener('change', e => { state.arred = parseInt(e.target.value, 10); updateAll(); });
+
+const tbody = $('tbody');
+tbody.addEventListener('input', e => {
+  const f = e.target.dataset.f;
+  if (!f) return;
+  const it = findItem(e.target.closest('tr').dataset.id);
+  if (!it) return;
+  if (f === 'nome') { it.nome = e.target.value; updateSim(); scheduleSave(); return; }
+  if (f === 'cat') { it.cat = e.target.value; updateAll(); return; }
+  if (f === 'pontos') { it.pontos = parsePts(e.target.value); updateAll(); return; }
+  const v = parseDec(e.target.value);
+  if (Number.isFinite(v) && v >= 0) { it[f] = v; updateAll(); }
+});
+tbody.addEventListener('focusout', e => {
+  const f = e.target.dataset.f;
+  if (!f || f === 'nome' || f === 'cat') return;
+  const it = findItem(e.target.closest('tr').dataset.id);
+  if (!it) return;
+  e.target.value = f === 'pontos' ? int(pts(it)) : fmtIn(it[f]);
+});
+tbody.addEventListener('click', e => {
+  const tr = e.target.closest('tr');
+  if (!tr) return;
+  if (e.target.closest('.reset')) {
+    findItem(tr.dataset.id).pontos = null;
+    updateAll();
+  } else if (e.target.closest('.remove')) {
+    state.itens = state.itens.filter(i => String(i.id) !== tr.dataset.id);
+    renderTable();
+  }
+});
+
+$('addBtn').addEventListener('click', () => {
+  const id = state.itens.reduce((m, i) => Math.max(m, i.id), 0) + 1;
+  state.itens.push({ id, nome: 'Novo brinde', cat: 'apoio', produto: 0, frete: 0, margem: state.margemPadrao, pontos: null });
+  renderTable();
+  const inp = tbody.querySelector(`tr[data-id="${id}"] .name`);
+  inp.focus(); inp.select();
+});
+$('applyMargin').addEventListener('click', () => {
+  state.itens.forEach(i => i.margem = state.margemPadrao);
+  renderTable();
+});
+$('sortBtn').addEventListener('click', () => {
+  state.itens.sort((a, b) => pts(a) - pts(b));
+  renderTable();
+});
+
+/* titulares do simulador */
+const contasEl = $('contas');
+const findConta = id => state.sim.contas.find(c => String(c.id) === String(id));
+contasEl.addEventListener('input', e => {
+  const f = e.target.dataset.f;
+  if (!f) return;
+  const ct = findConta(e.target.closest('.acct').dataset.id);
+  if (!ct) return;
+  if (f === 'nome') { ct.nome = e.target.value; scheduleSave(); return; }
+  if (f === 'saldo') { ct.saldo = parsePts(e.target.value) || 0; updateAll(); return; }
+  const v = parseDec(e.target.value);
+  if (Number.isFinite(v) && v >= 0) { ct[f] = v; updateAll(); }
+});
+contasEl.addEventListener('focusout', e => {
+  const f = e.target.dataset.f;
+  if (!f || f === 'nome') return;
+  const ct = findConta(e.target.closest('.acct').dataset.id);
+  if (!ct) return;
+  e.target.value = f === 'saldo' ? int(ct.saldo || 0) : fmtIn(ct[f]);
+});
+contasEl.addEventListener('click', e => {
+  if (!e.target.closest('.remove')) return;
+  if (state.sim.contas.length <= 1) return;
+  const id = e.target.closest('.acct').dataset.id;
+  state.sim.contas = state.sim.contas.filter(c => String(c.id) !== id);
+  renderContas();
+});
+$('addConta').addEventListener('click', () => {
+  const id = state.sim.contas.reduce((m, c) => Math.max(m, c.id), 0) + 1;
+  state.sim.contas.push({ id, nome: `Titular ${state.sim.contas.length + 1}`, proprio: 0, menores: 0, saldo: 0 });
+  renderContas();
+  const inp = contasEl.querySelector(`.acct[data-id="${id}"] [data-f="proprio"]`);
+  if (inp) { inp.focus(); inp.select(); }
+});
+$('cenario').addEventListener('change', e => {
+  const sc = SCENARIOS[e.target.value];
+  if (!sc) return;
+  state.sim.contas = sc.map((c, i) => ({ id: i + 1, nome: c.nome, proprio: c.proprio, menores: c.menores, saldo: 0 }));
+  e.target.value = '';
+  renderContas();
+});
+
+let armTimer = null;
+$('resetAll').addEventListener('click', e => {
+  const b = e.currentTarget;
+  if (!b.classList.contains('danger-armed')) {
+    b.classList.add('danger-armed');
+    b.textContent = 'Clique de novo para confirmar';
+    armTimer = setTimeout(() => { b.classList.remove('danger-armed'); b.textContent = 'Restaurar valores iniciais'; }, 3500);
+    return;
+  }
+  clearTimeout(armTimer);
+  b.classList.remove('danger-armed');
+  b.textContent = 'Restaurar valores iniciais';
+  state = clone(DEFAULT);
+  fillInputs();
+  renderContas();
+  renderTable();
+});
+
+/* ---------- WhatsApp ---------- */
+function waText() {
+  const k = faixas(), r = state.regras;
+  const lista = [...state.itens].sort((a, b) => pts(a) - pts(b));
+  const over = lista.filter(i => pesoComissao(i) > state.teto + 1e-9);
+  const lin = i => `▫️ ${i.nome}: *${int(pts(i))} pts* (custo ${brl(custoFinal(i))}, precisa de ${Number.isFinite(valorParaPontos(pts(i))) ? brl(Math.ceil(valorParaPontos(pts(i)))) : '—'} na conta)`;
+  const L = [
+    '*Programa de Pontos Marmaris* ✈️',
+    '',
+    '*Pontuação por titular (sobre o valor do pacote que ele pagou):*',
+    `• até ${brl(k.f1)}: ${fmtIn(k.r1)} pt por R$ 1`,
+    `• de ${brl(k.f1)} até ${brl(k.f2)}: ${fmtIn(k.r2)} pt por R$ 1`,
+    `• acima de ${brl(k.f2)}: ${fmtIn(k.r3)} pt por R$ 1`,
+    '',
+    `*Comissão média:* ${pct(state.comissao)}`,
+    `*Teto do programa:* ${pct(state.teto)} da comissão`,
+    `*Custo por ponto:* ${brl4(custoPonto())}`,
+    ...(state.overMedio > 0 ? [`*Over médio:* ${pct(state.overMedio)}, o programa pesa ${pct(custoPonto() / ((1 - state.overMedio / 100) * state.comissao / 100 + state.overMedio / 100) * 100)} da receita total`] : []),
+    '',
+    '*Regras:*',
+    '• Pontos de menores vão para a conta do responsável',
+    `• Alta Categoria: 1 brinde por titular em cada viagem`,
+    `• Apoio: 1 de cada produto, até ${r.maxApoio} por titular em cada viagem`,
+    `• Validade: ${r.validade} meses após o retorno da viagem`,
+    '• Sem transferência de pontos entre contas',
+    '',
+    '🎁 *Brindes de Apoio*',
+    ...lista.filter(i => !isAlta(i)).map(lin),
+    '',
+    '🏆 *Brindes de Alta Categoria*',
+    ...lista.filter(isAlta).map(lin)
+  ];
+  if (over.length) L.push('', `⚠️ *Acima do teto:* ${over.map(i => i.nome).join(', ')}`);
+  return L.join('\n');
+}
+$('waBtn').addEventListener('click', () => {
+  $('waText').value = waText();
+  const d = $('waDialog');
+  if (typeof d.showModal === 'function') d.showModal(); else d.setAttribute('open', '');
+});
+$('waClose').addEventListener('click', () => { const d = $('waDialog'); d.close ? d.close() : d.removeAttribute('open'); });
+$('waCopy').addEventListener('click', async () => {
+  const ta = $('waText'), b = $('waCopy');
+  try { await navigator.clipboard.writeText(ta.value); }
+  catch (e) { ta.focus(); ta.select(); document.execCommand('copy'); }
+  b.textContent = 'Copiado';
+  setTimeout(() => b.textContent = 'Copiar texto', 1800);
+});
+
+/* ---------- início ---------- */
+(async () => {
+  await load();
+  fillInputs();
+  $('contas').innerHTML = state.sim.contas.map(contaHTML).join('');
+  renderTable();
+})();
+</script>
+</body>
+</html>
