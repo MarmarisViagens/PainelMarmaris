@@ -1,0 +1,1 @@
+var e=new Proxy({},{get:()=>{throw Error(`Esta função ainda não funciona na versão do GitHub Pages.`)}});export{e as supabaseAdmin};

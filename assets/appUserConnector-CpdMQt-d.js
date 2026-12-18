@@ -1,0 +1,1 @@
+var e=async()=>{throw Error(`O Google Agenda ainda não funciona na versão do GitHub Pages.`)},t=e,n=e,r=e,i=e,a=e;export{r as appUserReconnectRequired,t as authorizeAppUserOAuth,n as callAsAppUser,i as disconnectAppUser,a as exchangeAppUserOAuthCode};
