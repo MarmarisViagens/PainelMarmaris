@@ -1,10 +1,12 @@
 // Na versão estática, estas funções chamam o servidor do painel no Supabase
 // (supabase/functions/painel) em vez do servidor do Lovable. Os nomes são os mesmos do original.
 import { supabase } from "@/integrations/supabase/client";
+import type { KommoAutomacoes } from "@/lib/kommoAutomacoes.functions";
+import type { WaitingResult } from "@/lib/kommo-waiting.functions";
 
 type Args<T> = { data?: T };
 
-async function servidor<R>(acao: string, dados: unknown = {}): Promise<R> {
+export async function servidor<R>(acao: string, dados: unknown = {}): Promise<R> {
   const { data } = await supabase.auth.getSession();
   if (!data.session) throw new Error("Sua sessão expirou. Entre de novo.");
   let res: Response;
@@ -60,3 +62,10 @@ export const listGoogleCalendarEvents = acao<
 
 // src/lib/voiceMeeting.functions.ts
 export const interpretarReuniaoPorVoz = acao<Record<string, unknown>, Record<string, unknown>>("voz.interpretar");
+
+// src/lib/kommo-waiting.functions.ts
+export const getWaitingConversations = (args: { data: { since: string } }) =>
+  servidor<WaitingResult>("kommo.atendimentos", args.data);
+
+// src/lib/kommoAutomacoes.functions.ts
+export const listarAutomacoesKommo = () => servidor<KommoAutomacoes>("kommo.automacoes");

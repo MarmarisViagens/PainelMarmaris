@@ -1,8 +1,10 @@
 // Servidor do painel no Supabase (Edge Function "painel").
-// Faz o que precisa de chave secreta: usuários, desfazer ações, Google Agenda e reunião por voz.
+// Faz o que precisa de chave secreta: usuários, desfazer ações, Google Agenda, reunião por voz
+// e consultas ao vivo no Kommo (só leitura; a sincronização fica na função kommo-sync).
 // Só atende quem está logado. As chaves ficam em Edge Functions > Secrets, nunca no código:
 //   GOOGLE_CLIENT_ID, GOOGLE_CLIENT_SECRET  acesso ao Google Agenda
 //   GEMINI_API_KEY                          reunião por voz
+//   KOMMO_LONG_LIVED_TOKEN                  consultas ao Kommo
 import { createClient, type SupabaseClient } from "npm:@supabase/supabase-js@2";
 
 // Endereços onde o painel roda. Também são os únicos para onde o Google pode devolver a pessoa.
@@ -681,6 +683,169 @@ Regras:
   };
 }
 
+// ---------- Kommo ao vivo (só leitura) ----------
+
+const FUNIL_VENDAS = 10446327;
+const FECHADAS = [142, 143]; // ganho e perdido
+
+function enderecoKommo() {
+  if (!env("KOMMO_LONG_LIVED_TOKEN")) throw new Aviso("A conexão com o Kommo ainda não foi configurada.", 503);
+  return `https://${env("KOMMO_SUBDOMAIN") || "crmmarmaris"}.kommo.com`;
+}
+
+// deno-lint-ignore no-explicit-any
+async function kommo(caminho: string): Promise<any> {
+  const url = `${enderecoKommo()}/api/v4${caminho}`;
+  for (let tentativa = 0; ; tentativa++) {
+    const res = await fetch(url, {
+      headers: { Authorization: `Bearer ${env("KOMMO_LONG_LIVED_TOKEN")}`, Accept: "application/json" },
+      signal: AbortSignal.timeout(30_000),
+    });
+    if (res.status === 204) return null;
+    if (res.ok) return res.json();
+    await res.body?.cancel();
+    if (res.status !== 429 || tentativa === 2) {
+      console.error("Kommo:", caminho.split("?")[0], res.status);
+      throw new Aviso("O Kommo não respondeu agora. Tente de novo em alguns minutos.", 502);
+    }
+    await new Promise((ok) => setTimeout(ok, 1000 * (tentativa + 1)));
+  }
+}
+
+async function paginasKommo<T>(caminho: string, colecao: string, porPagina = 100): Promise<T[]> {
+  const tudo: T[] = [];
+  for (let pagina = 1; pagina <= 1000; pagina++) {
+    const r = await kommo(`${caminho}&limit=${porPagina}&page=${pagina}`);
+    const itens: T[] = r?._embedded?.[colecao] ?? [];
+    tudo.push(...itens);
+    if (itens.length < porPagina) return tudo;
+  }
+  throw new Aviso("Consulta muito extensa. Escolha uma data mais recente.");
+}
+
+async function exigirFunil(c: Contexto) {
+  const { data, error } = await c.db.rpc("has_module_perm", { _user: c.userId, _module: "funnel", _edit: false });
+  if (error || data !== true) throw new Aviso("Sem permissão para o Funil de Vendas.", 403);
+}
+
+type LeadKommo = { id: number; name: string; pipeline_id: number; status_id: number; responsible_user_id: number };
+
+/** Leads abertos do Funil de Vendas. A soma por vendedor é feita na tela (src/lib/open-negotiations.ts). */
+async function negociacoesKommo(c: Contexto) {
+  await exigirFunil(c);
+  type Etapa = { id: number; name: string; sort: number };
+  type Funil = { id: number; name: string; _embedded?: { statuses?: Etapa[] } };
+  const r = await kommo("/leads/pipelines");
+  const funil = ((r?._embedded?.pipelines ?? []) as Funil[]).find((p) =>
+    p.name.toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "").includes("funil de vendas"));
+  const etapas = (funil?._embedded?.statuses ?? []).filter((s) => !FECHADAS.includes(s.id));
+  if (!funil || !etapas.length) throw new Aviso("Não encontrei o Funil de Vendas no Kommo.", 502);
+  const filtro = etapas.map((s, i) =>
+    `filter[statuses][${i}][pipeline_id]=${funil.id}&filter[statuses][${i}][status_id]=${s.id}`).join("&");
+  const leads = await paginasKommo<LeadKommo>(`/leads?${filtro}`, "leads", 250);
+  return {
+    pipelineId: funil.id,
+    checkedAt: new Date().toISOString(),
+    stages: etapas.map(({ id, name, sort }) => ({ id, name, sort })),
+    leads: leads.map(({ id, pipeline_id, status_id, responsible_user_id }) => ({ id, pipeline_id, status_id, responsible_user_id })),
+  };
+}
+
+/** Conversas em que o cliente falou por último há mais de 2 horas (src/lib/kommo-waiting.functions.ts). */
+async function atendimentosKommo(c: Contexto, d: Dados) {
+  const dia = String(d["since"] ?? "");
+  const desde = DIA.test(dia) ? Date.parse(`${dia}T00:00:00-03:00`) / 1000 : NaN;
+  if (!Number.isFinite(desde)) throw new Aviso("Data inválida.");
+  await exigirFunil(c);
+  const agora = Math.floor(Date.now() / 1000);
+  const base = enderecoKommo();
+
+  type Mensagem = { type: string; created_at: number; value_after?: { message?: { talk_id?: number | null } }[] };
+  type Conversa = { created_at: number; entity_type: string; entity_id: number; is_in_work: boolean; origin: string };
+  type Tarefa = { id: number; entity_id: number; text: string; complete_till: number; is_completed: boolean };
+
+  // Sem filtrar por entity=lead: nesse caminho o Kommo deixa de fora as mensagens atuais.
+  const mensagens = await paginasKommo<Mensagem>(
+    `/events?filter[type][]=incoming_chat_message&filter[type][]=outgoing_chat_message&filter[created_at][from]=${desde}`, "events");
+  const ultimas = new Map<number, { cliente: number; equipe: number }>();
+  for (const m of mensagens) {
+    const conversa = m.value_after?.[0]?.message?.talk_id;
+    if (!conversa) continue;
+    const u = ultimas.get(conversa) ?? { cliente: 0, equipe: 0 };
+    if (m.type === "incoming_chat_message") u.cliente = Math.max(u.cliente, m.created_at);
+    if (m.type === "outgoing_chat_message") u.equipe = Math.max(u.equipe, m.created_at);
+    ultimas.set(conversa, u);
+  }
+  const semResposta = [...ultimas].filter(([, u]) => u.cliente > u.equipe && agora - u.cliente > 2 * 60 * 60);
+
+  const conversas = new Map<number, Conversa>();
+  for (let i = 0; i < semResposta.length; i += 4) {
+    await Promise.all(semResposta.slice(i, i + 4).map(async ([codigo]) => {
+      const t = (await kommo(`/talks/${codigo}`)) as Conversa | null;
+      if (t?.entity_type === "lead" && t.is_in_work && t.created_at >= desde) conversas.set(codigo, t);
+    }));
+  }
+  const filtroDe = (ids: number[], nome: string) => ids.map((x) => `filter[${nome}][]=${x}`).join("&");
+  const ids = [...new Set([...conversas.values()].map((t) => t.entity_id))];
+  const leads = new Map<number, LeadKommo>();
+  for (let i = 0; i < ids.length; i += 100) {
+    for (const l of await paginasKommo<LeadKommo>(`/leads?${filtroDe(ids.slice(i, i + 100), "id")}`, "leads")) {
+      if (l.pipeline_id === FUNIL_VENDAS && !FECHADAS.includes(l.status_id)) leads.set(l.id, l);
+    }
+  }
+  const tarefas: Tarefa[] = [];
+  const abertos = [...leads.keys()];
+  for (let i = 0; i < abertos.length; i += 50) {
+    tarefas.push(...await paginasKommo<Tarefa>(
+      `/tasks?filter[entity_type]=leads&filter[is_completed]=0&${filtroDe(abertos.slice(i, i + 50), "entity_id")}`, "tasks"));
+  }
+  const [usuarios, etapas] = await Promise.all([
+    c.db.from("kommo_users").select("id,name"),
+    c.db.from("kommo_statuses").select("id,name").eq("pipeline_id", FUNIL_VENDAS),
+  ]);
+  const falha = usuarios.error ?? etapas.error;
+  if (falha) throw new Error(`ler vendedores e etapas: ${falha.message}`);
+
+  const rows = semResposta.flatMap(([talkId, u]) => {
+    const t = conversas.get(talkId);
+    const l = t && leads.get(t.entity_id);
+    if (!t || !l) return [];
+    return [{
+      talkId, leadId: l.id, name: l.name, sellerId: l.responsible_user_id,
+      seller: usuarios.data?.find((x) => Number(x.id) === l.responsible_user_id)?.name ?? `#${l.responsible_user_id}`,
+      stage: etapas.data?.find((x) => Number(x.id) === l.status_id)?.name ?? `Etapa ${l.status_id}`,
+      startedAt: t.created_at, lastIncoming: u.cliente, waitingSeconds: agora - u.cliente,
+      channel: t.origin, url: `${base}/leads/detail/${l.id}/`,
+      tasks: tarefas.filter((x) => x.entity_id === l.id && !x.is_completed)
+        .map((x) => ({ id: x.id, text: x.text || "Tarefa", dueAt: x.complete_till })).sort((a, b) => a.dueAt - b.dueAt),
+    }];
+  }).sort((a, b) => b.waitingSeconds - a.waitingSeconds);
+  return { rows, checkedAt: agora, error: null };
+}
+
+/** Robôs e webhooks cadastrados no Kommo. */
+async function automacoesKommo() {
+  const bots = await paginasKommo<Dados & { settings?: { active?: boolean } }>("/bots?", "items", 250);
+  const w = await kommo("/webhooks").catch(() => null);
+  return {
+    bots: bots.map((b) => ({
+      id: Number(b["id"]),
+      name: String(b["name"] ?? "Sem nome"),
+      tipo: String(b["type_functionality"] ?? "regular"),
+      ativo: Boolean(b.settings?.active ?? b["is_active"] ?? false),
+      visual: Boolean(b["is_visual_editor"]),
+    })).sort((a, b) => Number(b.ativo) - Number(a.ativo) || a.name.localeCompare(b.name, "pt-BR")),
+    webhooks: ((w?._embedded?.webhooks ?? []) as Dados[]).map((x) => ({
+      id: Number(x["id"]),
+      destino: String(x["destination"] ?? ""),
+      eventos: Array.isArray(x["settings"]) ? x["settings"] : [],
+      desativado: Boolean(x["disabled"]),
+      criadoEm: x["created_at"] ? new Date(Number(x["created_at"]) * 1000).toISOString() : null,
+    })),
+    atualizadoEm: new Date().toISOString(),
+  };
+}
+
 // ---------- entrada ----------
 
 const ACOES: Record<string, (c: Contexto, d: Dados) => Promise<unknown>> = {
@@ -695,6 +860,9 @@ const ACOES: Record<string, (c: Contexto, d: Dados) => Promise<unknown>> = {
   "agenda.sincronizar": sincronizarAgenda,
   "agenda.listar": listarAgenda,
   "voz.interpretar": interpretarVoz,
+  "kommo.negociacoes": negociacoesKommo,
+  "kommo.atendimentos": atendimentosKommo,
+  "kommo.automacoes": automacoesKommo,
 };
 
 async function atender(req: Request): Promise<unknown> {

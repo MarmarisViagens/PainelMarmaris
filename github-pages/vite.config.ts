@@ -23,6 +23,9 @@ const TROCAS: Array<[sufixo: string, destino: string]> = [
   ["/src/lib/activity.functions", "sem-servidor/servidor-supabase.ts"],
   ["/src/lib/googleCalendar.functions", "sem-servidor/servidor-supabase.ts"],
   ["/src/lib/voiceMeeting.functions", "sem-servidor/servidor-supabase.ts"],
+  ["/src/lib/kommo-waiting.functions", "sem-servidor/servidor-supabase.ts"],
+  ["/src/lib/kommoAutomacoes.functions", "sem-servidor/servidor-supabase.ts"],
+  ["/src/lib/open-negotiations.functions", "sem-servidor/negociacoes.ts"],
   ["/src/integrations/supabase/client.server", "sem-servidor/client.server.ts"],
   ["/src/routes/api/public/kommo-sync", "sem-servidor/kommo-sync.ts"],
 ];
@@ -44,7 +47,10 @@ function semServidor(): Plugin {
       if (!alvo) return null;
       const limpo = normal(alvo).replace(/\.tsx?$/, "");
       const troca = TROCAS.find(([sufixo]) => limpo === normal(raiz) + sufixo);
-      return troca ? resolve(aqui, troca[1]) : null;
+      if (!troca) return null;
+      const destino = resolve(aqui, troca[1]);
+      // a própria versão trocada pode reaproveitar partes do original
+      return quem && normal(quem) === normal(destino) ? null : destino;
     },
     generateBundle(_opcoes, pacote) {
       // Trava: se algum módulo de servidor entrar no site, a geração falha.

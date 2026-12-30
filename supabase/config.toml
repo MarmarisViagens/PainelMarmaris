@@ -6,3 +6,7 @@ verify_jwt = true
 # O Google chega sem login do painel; esta função só repassa a resposta.
 [functions.google-retorno]
 verify_jwt = false
+
+# Chamada pelo agendamento do banco, que se identifica com a senha de kommo_sync_config.
+[functions.kommo-sync]
+verify_jwt = false
