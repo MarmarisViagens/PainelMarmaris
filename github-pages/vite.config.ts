@@ -1,6 +1,7 @@
 // Versão estática do painel para o GitHub Pages (provisória).
 // Gera dist/github-pages sem servidor: o que só lê o banco roda no navegador, com o login de quem usa.
 // Uso: node node_modules/vite/bin/vite.js build --config github-pages/vite.config.ts
+// No domínio próprio: MSYS_NO_PATHCONV=1 PAINEL_BASE=/ e o mesmo comando.
 import { copyFileSync, readFileSync, writeFileSync } from "node:fs";
 import { dirname, isAbsolute, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
@@ -12,7 +13,8 @@ const aqui = dirname(fileURLToPath(import.meta.url));
 const raiz = resolve(aqui, "..");
 const src = resolve(raiz, "src");
 const saida = resolve(raiz, "dist/github-pages");
-const BASE = "/PainelMarmaris/";
+// Endereço do site dentro do domínio. Na troca para admin.marmarisviagens.com: PAINEL_BASE=/
+const BASE = process.env["PAINEL_BASE"] ?? "/PainelMarmaris/";
 
 const normal = (p: string) => p.replaceAll("\\", "/").replace(/\?.*$/, "");
 
