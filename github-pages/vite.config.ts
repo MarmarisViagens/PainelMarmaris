@@ -13,7 +13,7 @@ const aqui = dirname(fileURLToPath(import.meta.url));
 const raiz = resolve(aqui, "..");
 const src = resolve(raiz, "src");
 const saida = resolve(raiz, "dist/github-pages");
-// Endereço do site dentro do domínio. Na troca para admin.marmarisviagens.com: PAINEL_BASE=/
+// Endereço do site dentro do domínio. Para admin.marmaristurismo.com: PAINEL_BASE=/ e um arquivo CNAME na gh-pages
 const BASE = process.env["PAINEL_BASE"] ?? "/PainelMarmaris/";
 
 const normal = (p: string) => p.replaceAll("\\", "/").replace(/\?.*$/, "");
