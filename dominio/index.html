@@ -1,0 +1,27 @@
+<!doctype html>
+<html lang="pt-BR">
+  <head>
+    <script>
+      // Senha nunca pode viajar sem cadeado: quem chega por http vai para https.
+      if (location.protocol === "http:" && location.hostname.endsWith(".com")) {
+        location.replace("https:" + location.href.slice(5));
+      }
+    </script>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="robots" content="noindex, nofollow" />
+    <meta name="theme-color" content="#d32027" />
+    <meta name="mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-status-bar-style" content="default" />
+    <meta name="apple-mobile-web-app-title" content="Marmaris" />
+    <link rel="icon" href="/favicon.png" type="image/png" />
+    <link rel="manifest" href="/manifest.webmanifest" />
+    <link rel="apple-touch-icon" href="/icon-192.png" />
+    <script type="module" crossorigin src="/assets/index-Cl9vUsig.js"></script>
+    <link rel="stylesheet" crossorigin href="/assets/styles-B_VXAQwZ.css">
+  </head>
+  <body>
+    <div id="root"></div>
+  </body>
+</html>
