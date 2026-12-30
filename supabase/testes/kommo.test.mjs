@@ -210,6 +210,14 @@ test("quando o tempo acaba, para e completa na próxima", async (t) => {
   assert.equal(banco.kommo_leads.length, 600);
 });
 
+test("chave recusada: diz o formato sem revelar o valor, e aceita colagem com quebra de linha", async () => {
+  ambiente.KOMMO_LONG_LIVED_TOKEN = " Bearer chave-\nkommo\n";
+  assert.equal((await sincronizar()).status, 200);
+  aoPedir = () => json({}, 401);
+  assert.match((await sincronizar()).corpo.erro, /11 caracteres e não é um token/);
+  assert.doesNotMatch(estado().last_error, /chave-kommo/);
+});
+
 test("duas ao mesmo tempo: só uma roda", async () => {
   const r = await Promise.all([sincronizar(), sincronizar()]);
   assert.equal(r.filter((x) => x.corpo.pulou).length, 1);

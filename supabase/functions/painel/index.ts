@@ -693,12 +693,15 @@ function enderecoKommo() {
   return `https://${env("KOMMO_SUBDOMAIN") || "crmmarmaris"}.kommo.com`;
 }
 
+/** Token do Kommo, tolerando espaços e quebras de linha que venham na colagem. */
+const tokenKommo = () => env("KOMMO_LONG_LIVED_TOKEN").replace(/^\s*Bearer\s+/i, "").replace(/\s+/g, "");
+
 // deno-lint-ignore no-explicit-any
 async function kommo(caminho: string): Promise<any> {
   const url = `${enderecoKommo()}/api/v4${caminho}`;
   for (let tentativa = 0; ; tentativa++) {
     const res = await fetch(url, {
-      headers: { Authorization: `Bearer ${env("KOMMO_LONG_LIVED_TOKEN")}`, Accept: "application/json" },
+      headers: { Authorization: `Bearer ${tokenKommo()}`, Accept: "application/json" },
       signal: AbortSignal.timeout(30_000),
     });
     if (res.status === 204) return null;

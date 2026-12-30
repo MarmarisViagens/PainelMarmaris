@@ -33,17 +33,35 @@ type Funil = { id: number; name?: string; sort?: number; is_main?: boolean; _emb
 type Status = { lead_status?: { id?: number; pipeline_id?: number } };
 type Evento = { entity_id?: number; created_by?: number; created_at?: number; value_before?: Status[]; value_after?: Status[] };
 
+/** Token do Kommo, tolerando espaços e quebras de linha que venham na colagem. */
+const tokenKommo = () => env("KOMMO_LONG_LIVED_TOKEN").replace(/^\s*Bearer\s+/i, "").replace(/\s+/g, "");
+
+/** Explica por que o Kommo pode ter recusado o token, sem revelar o conteúdo dele. */
+function formatoDoToken(): string {
+  const t = tokenKommo();
+  const partes = t.split(".");
+  if (partes.length !== 3) return `o valor cadastrado tem ${t.length} caracteres e não é um token de longa duração`;
+  try {
+    const p = JSON.parse(atob(partes[1]!.replaceAll("-", "+").replaceAll("_", "/"))) as { exp?: number; scopes?: string[] };
+    const validade = p.exp ? new Date(p.exp * 1000).toISOString().slice(0, 10) : "sem data";
+    return `token de ${t.length} caracteres, validade ${validade}, permissões ${(p.scopes ?? []).join(" ") || "nenhuma"}`;
+  } catch {
+    return `token de ${t.length} caracteres, cortado ou alterado na colagem`;
+  }
+}
+
 // deno-lint-ignore no-explicit-any
 async function kommo(caminho: string): Promise<any> {
   const url = `https://${env("KOMMO_SUBDOMAIN") || "crmmarmaris"}.kommo.com/api/v4${caminho}`;
   for (let tentativa = 0; ; tentativa++) {
     const res = await fetch(url, {
-      headers: { Authorization: `Bearer ${env("KOMMO_LONG_LIVED_TOKEN")}`, Accept: "application/json" },
+      headers: { Authorization: `Bearer ${tokenKommo()}`, Accept: "application/json" },
       signal: AbortSignal.timeout(30_000),
     });
     if (res.status === 204) return null;
     if (res.ok) return res.json();
     await res.body?.cancel();
+    if (res.status === 401) throw new Error(`Kommo recusou a chave (401): ${formatoDoToken()}`);
     if ((res.status !== 429 && res.status < 500) || tentativa === 2) {
       throw new Error(`Kommo ${caminho.split("?")[0]} -> ${res.status}`);
     }
