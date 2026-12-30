@@ -11,6 +11,7 @@ import { createClient, type SupabaseClient } from "npm:@supabase/supabase-js@2";
 const ENDERECOS = [
   "https://marmarisviagens.github.io/PainelMarmaris/",
   "https://admin.marmarisviagens.com/",
+  "https://admin.marmaristurismo.com/",
   "http://localhost:5183/",
   "http://localhost:5183/PainelMarmaris/",
   "http://localhost:5184/PainelMarmaris/",
@@ -444,7 +445,7 @@ async function sincronizarAgenda(c: Contexto) {
   if (a.estado !== "ok") {
     return { connected: false, reunioes: 0, tarefas: 0, reconnectRequired: a.estado === "renovar" };
   }
-  const fonte = { title: "Marmaris Admin", url: "https://admin.marmarisviagens.com" };
+  const fonte = { title: "Marmaris Admin", url: "https://admin.marmaristurismo.com" };
   const fuso = "America/Sao_Paulo";
   const desde = new Date(Date.now() - 7 * 86_400_000).toISOString();
   const limite = new Date(Date.now() - 14 * 86_400_000).toISOString().slice(0, 10);

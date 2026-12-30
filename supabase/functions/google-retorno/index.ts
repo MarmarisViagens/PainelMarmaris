@@ -7,6 +7,7 @@
 const ENDERECOS = [
   "https://marmarisviagens.github.io/PainelMarmaris/",
   "https://admin.marmarisviagens.com/",
+  "https://admin.marmaristurismo.com/",
   "http://localhost:5183/",
   "http://localhost:5183/PainelMarmaris/",
   "http://localhost:5184/PainelMarmaris/",
